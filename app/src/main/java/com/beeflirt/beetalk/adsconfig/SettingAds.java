@@ -10,15 +10,15 @@ public class SettingAds {
     // Admin can edit values via /admin/settings/ads
     public static final String URL_DATA = BASE_URL + "ad-config";
 
-    public static String ON_OFF_ADS = "1";
+    public static boolean ADS_ENABLED = false;
 
     // Waterfall priority — saat dua-duanya enabled di placement, mana coba duluan
     // "applovin" = AppLovin first, fallback AdMob
     // "admob" = AdMob first, fallback AppLovin
-    public static String WATERFALL_PRIORITY = "applovin";
+    public static String WATERFALL_PRIORITY = "";
 
     // Ad Unit IDs (per network)
-    public static String APPLOVIN_BANNER = "e0cdb5b6d3949138";
+    public static String APPLOVIN_BANNER = "71bbff9989cb6f10";
     public static String APPLOVIN_INTERSTITIAL = "e93dfb72c74c439b";
     public static String APPLOVIN_REWARDS = "3b55bce9775419c1";
 
@@ -40,7 +40,9 @@ public class SettingAds {
     public static final String PLACEMENT_INTERSTITIAL_MAIN_SELECT = "interstitial_main_select";
     public static final String PLACEMENT_INTERSTITIAL_GEO = "interstitial_geo";
     public static final String PLACEMENT_INTERSTITIAL_SWIPE = "interstitial_swipe";
+    public static final String PLACEMENT_INTERSTITIAL_GALLERY_DETAIL = "interstitial_gallery_detail";
     public static final String PLACEMENT_REWARDED_SUPER_LIKE = "rewarded_super_like";
+    public static final String PLACEMENT_REWARDED_UNDO = "rewarded_undo";
 
     public static final String NETWORK_APPLOVIN = "applovin";
     public static final String NETWORK_ADMOB = "admob";
@@ -62,22 +64,25 @@ public class SettingAds {
     public static final Map<String, PlacementConfig> PLACEMENTS = new HashMap<>();
 
     static {
-        // Default values (Balanced Mode equivalent) — overridden by remote config
-        PLACEMENTS.put(PLACEMENT_BANNER_LANGUAGE, new PlacementConfig(true, false));
-        PLACEMENTS.put(PLACEMENT_BANNER_MAIN_SELECT, new PlacementConfig(true, true));
-        PLACEMENTS.put(PLACEMENT_BANNER_APP_ACTIVITY, new PlacementConfig(true, true));
-        PLACEMENTS.put(PLACEMENT_BANNER_SWIPE, new PlacementConfig(true, false));
-        PLACEMENTS.put(PLACEMENT_BANNER_EXPLORE, new PlacementConfig(true, true));
-        PLACEMENTS.put(PLACEMENT_BANNER_MESSAGES, new PlacementConfig(true, false));
-        PLACEMENTS.put(PLACEMENT_BANNER_MATCHES, new PlacementConfig(true, false));
-        PLACEMENTS.put(PLACEMENT_BANNER_PROFILE, new PlacementConfig(true, true));
-        PLACEMENTS.put(PLACEMENT_INTERSTITIAL_MAIN_SELECT, new PlacementConfig(true, true));
-        PLACEMENTS.put(PLACEMENT_INTERSTITIAL_GEO, new PlacementConfig(false, false));
-        PLACEMENTS.put(PLACEMENT_INTERSTITIAL_SWIPE, new PlacementConfig(true, false));
-        PLACEMENTS.put(PLACEMENT_REWARDED_SUPER_LIKE, new PlacementConfig(true, true));
+        // Fail closed until the remote placement matrix loads.
+        PLACEMENTS.put(PLACEMENT_BANNER_LANGUAGE, new PlacementConfig());
+        PLACEMENTS.put(PLACEMENT_BANNER_MAIN_SELECT, new PlacementConfig());
+        PLACEMENTS.put(PLACEMENT_BANNER_APP_ACTIVITY, new PlacementConfig());
+        PLACEMENTS.put(PLACEMENT_BANNER_SWIPE, new PlacementConfig());
+        PLACEMENTS.put(PLACEMENT_BANNER_EXPLORE, new PlacementConfig());
+        PLACEMENTS.put(PLACEMENT_BANNER_MESSAGES, new PlacementConfig());
+        PLACEMENTS.put(PLACEMENT_BANNER_MATCHES, new PlacementConfig());
+        PLACEMENTS.put(PLACEMENT_BANNER_PROFILE, new PlacementConfig());
+        PLACEMENTS.put(PLACEMENT_INTERSTITIAL_MAIN_SELECT, new PlacementConfig());
+        PLACEMENTS.put(PLACEMENT_INTERSTITIAL_GEO, new PlacementConfig());
+        PLACEMENTS.put(PLACEMENT_INTERSTITIAL_SWIPE, new PlacementConfig());
+        PLACEMENTS.put(PLACEMENT_INTERSTITIAL_GALLERY_DETAIL, new PlacementConfig());
+        PLACEMENTS.put(PLACEMENT_REWARDED_SUPER_LIKE, new PlacementConfig());
+        PLACEMENTS.put(PLACEMENT_REWARDED_UNDO, new PlacementConfig());
     }
 
     public static boolean isPlacementEnabled(String placement, String network) {
+        if (!ADS_ENABLED) return false;
         PlacementConfig p = PLACEMENTS.get(placement);
         if (p == null) return false;
         if (NETWORK_APPLOVIN.equals(network)) return p.applovinEnabled;
@@ -86,9 +91,18 @@ public class SettingAds {
     }
 
     public static boolean shouldShow(String placement) {
+        if (!ADS_ENABLED) return false;
         PlacementConfig p = PLACEMENTS.get(placement);
         if (p == null) return false;
         return p.applovinEnabled || p.admobEnabled;
+    }
+
+    public static boolean hasEnabledNetwork(String network) {
+        for (PlacementConfig p : PLACEMENTS.values()) {
+            if (NETWORK_APPLOVIN.equals(network) && p.applovinEnabled) return true;
+            if (NETWORK_ADMOB.equals(network) && p.admobEnabled) return true;
+        }
+        return false;
     }
 
     public static void setPlacement(String placement, boolean applovinEnabled, boolean admobEnabled) {
@@ -107,6 +121,7 @@ public class SettingAds {
 
     public static boolean CHILD_DIRECT_GDPR = false;
     public static int INTERVAL_CAPS = 0;
+    public static int SWIPES_BEFORE_INTERSTITIAL = 5;
     public static String STATUS_APP = "0";
     public static String SUSPENSION_MESSAGE = "Aplikasi ini sudah tidak tersedia. Silakan pindah ke aplikasi baru kami.";
     public static String LINK_REDIRECT = "https://play.google.com/store/apps/details?id=com.beeflirt.beetalk";

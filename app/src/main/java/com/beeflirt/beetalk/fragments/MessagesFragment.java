@@ -48,7 +48,7 @@ public class MessagesFragment extends Fragment implements
     private List<Conversation> conversations;
     private List<Conversation> allConversations;
     private List<Match> newMatches;
-    private ProgressBar progressBar;
+    private View progressBar;
     private LinearLayout tvNoConversations;
     private LinearLayout sectionNewMatches;
     private TextView tvNewMatchesCount;
@@ -158,7 +158,6 @@ public class MessagesFragment extends Fragment implements
 
     private void loadData() {
         loadConversations();
-        loadNewMatches();
     }
 
     private void loadConversations() {
@@ -184,7 +183,12 @@ public class MessagesFragment extends Fragment implements
 
                     recyclerView.setVisibility(View.VISIBLE);
                     tvNoConversations.setVisibility(View.GONE);
+
+                    // Populate New Matches strip directly from conversations without a second API call
+                    populateNewMatchesFromConversations(newConversations);
                 } else {
+                    newMatches.clear();
+                    sectionNewMatches.setVisibility(View.GONE);
                     showNoConversations();
                 }
             }
@@ -196,43 +200,34 @@ public class MessagesFragment extends Fragment implements
                 progressBar.setVisibility(View.GONE);
                 swipeRefreshLayout.setRefreshing(false);
                 Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+                sectionNewMatches.setVisibility(View.GONE);
                 showNoConversations();
             }
         });
     }
 
-    private void loadNewMatches() {
-        matchRepository.getMatches(new RepositoryCallback<List<Match>>() {
-            @Override
-            public void onSuccess(List<Match> allMatches) {
-                if (!isAdded()) return;
-
-                if (allMatches != null) {
-                    newMatches.clear();
-                    for (Match match : allMatches) {
-                        if (match.getLastMessage() == null || match.getLastMessage().isEmpty()) {
-                            newMatches.add(match);
-                        }
-                    }
-
-                    if (!newMatches.isEmpty()) {
-                        sectionNewMatches.setVisibility(View.VISIBLE);
-                        tvNewMatchesCount.setText(newMatches.size() + " new");
-                        newMatchesAdapter.updateMatches(newMatches);
-                    } else {
-                        sectionNewMatches.setVisibility(View.GONE);
-                    }
-                } else {
-                    sectionNewMatches.setVisibility(View.GONE);
-                }
+    private void populateNewMatchesFromConversations(List<Conversation> source) {
+        newMatches.clear();
+        for (Conversation c : source) {
+            if (c.getLastMessage() == null || c.getLastMessage().isEmpty()) {
+                Match m = new Match();
+                m.setMatchId(c.getMatchId());
+                m.setUserId(c.getUserId());
+                m.setName(c.getName());
+                m.setPrimaryPhoto(c.getPrimaryPhoto());
+                m.setIsOnline(c.getIsOnline());
+                m.setLastSeen(c.getLastSeen());
+                newMatches.add(m);
             }
+        }
 
-            @Override
-            public void onError(String message) {
-                if (!isAdded()) return;
-                sectionNewMatches.setVisibility(View.GONE);
-            }
-        });
+        if (!newMatches.isEmpty()) {
+            sectionNewMatches.setVisibility(View.VISIBLE);
+            tvNewMatchesCount.setText(newMatches.size() + " new");
+            newMatchesAdapter.updateMatches(newMatches);
+        } else {
+            sectionNewMatches.setVisibility(View.GONE);
+        }
     }
 
     private void showNoConversations() {

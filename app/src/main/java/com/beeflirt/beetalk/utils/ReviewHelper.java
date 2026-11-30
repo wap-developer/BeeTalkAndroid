@@ -97,26 +97,9 @@ public class ReviewHelper {
         });
     }
 
-    /**
-     * Manual trigger — dipanggil dari tombol "Rate Now" oleh user.
-     * Tidak cek eligibility (user yang request).
-     * Fallback ke Play Store kalau ReviewInfo gagal.
-     */
+    /** Opens Play Store listing for an explicit user-requested rating action. */
     public static void manualReview(@NonNull Activity activity) {
-        ReviewManager manager = ReviewManagerFactory.create(activity);
-        Task<ReviewInfo> request = manager.requestReviewFlow();
-        request.addOnCompleteListener(infoTask -> {
-            if (infoTask.isSuccessful()) {
-                ReviewInfo info = infoTask.getResult();
-                Task<Void> flow = manager.launchReviewFlow(activity, info);
-                flow.addOnCompleteListener(flowTask -> {
-                    markPrompted(activity);
-                    Log.d(TAG, "Manual review completed");
-                });
-            } else {
-                fallbackToPlayStore(activity);
-            }
-        });
+        fallbackToPlayStore(activity);
     }
 
     private static void fallbackToPlayStore(@NonNull Activity activity) {

@@ -45,7 +45,8 @@ public class ProfileFragment extends Fragment {
     private CardView btnGallery, btnEditProfile, btnPreferences, btnAccountSettings, btnBlockedUsers;
     private CardView btnWhoLiked, btnPremium;
     private CardView btnLogout;
-    private ProgressBar progressBar;
+    private View progressBar;
+    private View profileContent;
     private TextView tvPremiumLabel;
 
     private SharedPrefManager prefManager;
@@ -84,6 +85,7 @@ public class ProfileFragment extends Fragment {
         tvPremiumLabel = view.findViewById(R.id.tv_premium_label);
         btnLogout = view.findViewById(R.id.btn_logout);
         progressBar = view.findViewById(R.id.progress_bar);
+        profileContent = view.findViewById(R.id.profile_content);
 
         // Button listeners
         btnGallery.setOnClickListener(v -> {
@@ -105,10 +107,6 @@ public class ProfileFragment extends Fragment {
         btnBlockedUsers.setOnClickListener(v -> openBlockedUsers());
         btnLogout.setOnClickListener(v -> logout());
 
-        // Load profile
-        loadProfile();
-        loadEntitlements();
-
         // Initialize and load banner ad
         RelativeLayout bannerContainer = view.findViewById(R.id.banner_container);
         Ads.ShowBanner(getActivity(), bannerContainer, com.beeflirt.beetalk.adsconfig.SettingAds.PLACEMENT_BANNER_PROFILE);
@@ -117,6 +115,7 @@ public class ProfileFragment extends Fragment {
     }
 
     private void loadProfile() {
+        profileContent.setVisibility(View.INVISIBLE);
         progressBar.setVisibility(View.VISIBLE);
 
         int userId = prefManager.getUserId();
@@ -124,14 +123,22 @@ public class ProfileFragment extends Fragment {
             @Override
             public void onSuccess(com.beeflirt.beetalk.models.Profile profile) {
                 if (!isAdded()) return;
-                progressBar.setVisibility(View.GONE);
+                if (profile == null) {
+                    progressBar.setVisibility(View.GONE);
+                    profileContent.setVisibility(View.GONE);
+                    Toast.makeText(requireContext(), "Could not load profile", Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 displayProfile(profile);
+                profileContent.setVisibility(View.VISIBLE);
+                progressBar.setVisibility(View.GONE);
             }
 
             @Override
             public void onError(String message) {
                 if (!isAdded()) return;
                 progressBar.setVisibility(View.GONE);
+                profileContent.setVisibility(View.VISIBLE);
                 Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
             }
         });

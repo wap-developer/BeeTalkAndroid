@@ -1,21 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F9F5EC">
+    android:background="#F5F6F8">
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/profile_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_above="@id/banner_container"
         android:fillViewport="true"
-        android:clipToPadding="false">
+        android:clipToPadding="false"
+        android:visibility="invisible">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="100dp">
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="84dp">
 
             <!-- ============================================ -->
             <!-- TOP SECTION: Profile Photo + Identity        -->
@@ -25,17 +30,17 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:gravity="center_horizontal"
-                android:paddingTop="36dp"
-                android:paddingBottom="24dp">
+                android:paddingTop="24dp"
+                android:paddingBottom="20dp">
 
                 <!-- CircleImageView Profile Photo -->
                 <de.hdodenhof.circleimageview.CircleImageView
                     android:id="@+id/iv_profile_photo"
-                    android:layout_width="120dp"
-                    android:layout_height="120dp"
+                    android:layout_width="104dp"
+                    android:layout_height="104dp"
                     android:src="@drawable/ic_person"
                     app:civ_border_color="#F2BA3D"
-                    app:civ_border_width="3dp" />
+                    app:civ_border_width="2dp" />
 
                 <!-- Name -->
                 <TextView
@@ -104,10 +109,9 @@
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
-                android:layout_marginBottom="16dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="2dp"
+                android:layout_marginBottom="12dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="1dp"
                 app:cardBackgroundColor="@android:color/white">
 
                 <LinearLayout
@@ -146,10 +150,9 @@
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
-                android:layout_marginBottom="16dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="2dp"
+                android:layout_marginBottom="12dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="1dp"
                 app:cardBackgroundColor="@android:color/white">
 
                 <LinearLayout
@@ -252,11 +255,10 @@
                 android:id="@+id/btn_who_liked"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
                 android:layout_marginBottom="10dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="2dp"
-                app:cardBackgroundColor="#FF6B6B"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="1dp"
+                app:cardBackgroundColor="@android:color/white"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground">
@@ -272,7 +274,7 @@
                         android:layout_width="22dp"
                         android:layout_height="22dp"
                         android:src="@drawable/ic_person"
-                        app:tint="@android:color/white" />
+                        app:tint="@color/primary" />
 
                     <TextView
                         android:id="@+id/tv_who_liked_label"
@@ -282,14 +284,14 @@
                         android:layout_marginStart="14dp"
                         android:text="Who likes you"
                         android:textSize="15sp"
-                        android:textColor="@android:color/white"
+                        android:textColor="@color/text_primary"
                         android:fontFamily="@font/harabara" />
 
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:src="@drawable/baseline_chevron_right_24"
-                        app:tint="#FFFFFFCC" />
+                        app:tint="@color/text_hint" />
 
                 </LinearLayout>
 
@@ -300,11 +302,10 @@
                 android:id="@+id/btn_premium"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
                 android:layout_marginBottom="10dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="2dp"
-                app:cardBackgroundColor="#F2BA3D"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="1dp"
+                app:cardBackgroundColor="@android:color/white"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground">
@@ -320,7 +321,7 @@
                         android:layout_width="22dp"
                         android:layout_height="22dp"
                         android:src="@drawable/ic_person"
-                        app:tint="@android:color/white" />
+                        app:tint="@color/primary" />
 
                     <TextView
                         android:id="@+id/tv_premium_label"
@@ -330,14 +331,14 @@
                         android:layout_marginStart="14dp"
                         android:text="BeeTalk Premium"
                         android:textSize="15sp"
-                        android:textColor="@android:color/white"
+                        android:textColor="@color/text_primary"
                         android:fontFamily="@font/harabara" />
 
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:src="@drawable/baseline_chevron_right_24"
-                        app:tint="#FFFFFFCC" />
+                        app:tint="@color/text_hint" />
 
                 </LinearLayout>
 
@@ -348,11 +349,10 @@
                 android:id="@+id/btn_gallery"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
                 android:layout_marginBottom="10dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="2dp"
-                app:cardBackgroundColor="#4ECDC4"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="1dp"
+                app:cardBackgroundColor="@android:color/white"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground">
@@ -368,7 +368,7 @@
                         android:layout_width="22dp"
                         android:layout_height="22dp"
                         android:src="@drawable/ic_gallery"
-                        app:tint="@android:color/white" />
+                        app:tint="@color/primary" />
 
                     <TextView
                         android:layout_width="0dp"
@@ -377,14 +377,14 @@
                         android:layout_marginStart="14dp"
                         android:text="My Gallery"
                         android:textSize="15sp"
-                        android:textColor="@android:color/white"
+                        android:textColor="@color/text_primary"
                         android:fontFamily="@font/harabara" />
 
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:src="@drawable/baseline_chevron_right_24"
-                        app:tint="#FFFFFFCC" />
+                        app:tint="@color/text_hint" />
 
                 </LinearLayout>
 
@@ -395,11 +395,10 @@
                 android:id="@+id/btn_edit_profile"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
                 android:layout_marginBottom="10dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="2dp"
-                app:cardBackgroundColor="@color/primary"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="1dp"
+                app:cardBackgroundColor="@android:color/white"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground">
@@ -415,7 +414,7 @@
                         android:layout_width="22dp"
                         android:layout_height="22dp"
                         android:src="@drawable/ic_edit"
-                        app:tint="@android:color/white" />
+                        app:tint="@color/primary" />
 
                     <TextView
                         android:layout_width="0dp"
@@ -424,14 +423,14 @@
                         android:layout_marginStart="14dp"
                         android:text="Edit Profile"
                         android:textSize="15sp"
-                        android:textColor="@android:color/white"
+                        android:textColor="@color/text_primary"
                         android:fontFamily="@font/harabara" />
 
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:src="@drawable/baseline_chevron_right_24"
-                        app:tint="#FFFFFFCC" />
+                        app:tint="@color/text_hint" />
 
                 </LinearLayout>
 
@@ -442,10 +441,9 @@
                 android:id="@+id/btn_preferences"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
                 android:layout_marginBottom="10dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="2dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="1dp"
                 app:cardBackgroundColor="@android:color/white"
                 android:clickable="true"
                 android:focusable="true"
@@ -489,10 +487,9 @@
                 android:id="@+id/btn_account_settings"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
                 android:layout_marginBottom="10dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="2dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="1dp"
                 app:cardBackgroundColor="@android:color/white"
                 android:clickable="true"
                 android:focusable="true"
@@ -536,10 +533,9 @@
                 android:id="@+id/btn_blocked_users"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
                 android:layout_marginBottom="10dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="2dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="1dp"
                 app:cardBackgroundColor="@android:color/white"
                 android:clickable="true"
                 android:focusable="true"
@@ -583,11 +579,10 @@
                 android:id="@+id/btn_logout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
                 android:layout_marginTop="6dp"
                 android:layout_marginBottom="16dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="2dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="1dp"
                 app:cardBackgroundColor="@android:color/white"
                 android:clickable="true"
                 android:focusable="true"
@@ -635,19 +630,20 @@
     <RelativeLayout
         android:id="@+id/banner_container"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:layout_gravity="bottom"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
         android:background="@android:color/white"
-        android:elevation="4dp" />
+        android:minHeight="50dp" />
 
     <!-- Loading Progress -->
-    <com.google.android.material.progressindicator.CircularProgressIndicator
+    <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/progress_bar"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:indeterminate="true"
-        app:indicatorColor="@color/primary"
-        android:visibility="gone" />
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:layout_centerInParent="true"
+        android:visibility="gone"
+        app:lottie_rawRes="@raw/loading"
+        app:lottie_autoPlay="true"
+        app:lottie_loop="true" />
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+</RelativeLayout>

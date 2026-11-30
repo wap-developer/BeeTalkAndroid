@@ -3,6 +3,7 @@ package com.beeflirt.beetalk.api;
 import com.beeflirt.beetalk.models.ApiResponse;
 import com.beeflirt.beetalk.models.Profile;
 import com.beeflirt.beetalk.models.User;
+import com.beeflirt.beetalk.models.NotificationListResponse;
 import com.google.gson.JsonObject;
 
 import java.util.Map;
@@ -138,6 +139,15 @@ public interface ApiService {
     @POST("notifications/register-token")
     Call<Object> registerDeviceToken(@Body JsonObject body);
 
+    @GET("notifications")
+    Call<ApiResponse<NotificationListResponse>> getNotifications(@Query("limit") int limit, @Query("offset") int offset);
+
+    @PUT("notifications/{id}/read")
+    Call<ApiResponse<Map<String, Object>>> markNotificationAsRead(@Path("id") int id);
+
+    @PUT("notifications/read-all")
+    Call<ApiResponse<Map<String, Object>>> markAllNotificationsAsRead();
+
     @GET("matches")
     Call<ApiResponse<Map<String, Object>>> getMatches();
 
@@ -151,6 +161,9 @@ public interface ApiService {
 
     @GET("chat/{matchId}/messages")
     Call<ApiResponse<Map<String, Object>>> getMessages(@Path("matchId") int matchId);
+
+    @GET("chat/{matchId}/messages")
+    Call<ApiResponse<Map<String, Object>>> getMessagesAfter(@Path("matchId") int matchId, @Query("after_id") int afterId);
 
     @GET("chat/{matchId}/messages")
     Call<ApiResponse<Map<String, Object>>> getMessages(@Path("matchId") int matchId, @retrofit2.http.Query("limit") int limit, @retrofit2.http.Query("offset") int offset);

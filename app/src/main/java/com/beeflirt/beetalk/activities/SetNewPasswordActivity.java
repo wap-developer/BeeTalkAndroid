@@ -127,11 +127,27 @@ public class SetNewPasswordActivity extends BaseActivity {
                         startActivity(intent);
                         finish();
                     } else {
-                        Toast.makeText(SetNewPasswordActivity.this, apiResponse.getMessage(), Toast.LENGTH_SHORT)
-                                .show();
+                        String msg = apiResponse.getMessage();
+                        etNewPassword.setError(msg);
+                        etNewPassword.requestFocus();
+                        Toast.makeText(SetNewPasswordActivity.this, msg, Toast.LENGTH_SHORT).show();
                     }
                 } else {
-                    Toast.makeText(SetNewPasswordActivity.this, getString(R.string.error_password_reset_failed), Toast.LENGTH_SHORT).show();
+                    String errorMsg = getString(R.string.error_password_reset_failed);
+                    try {
+                        if (response.errorBody() != null) {
+                            String errorJson = response.errorBody().string();
+                            com.google.gson.Gson gson = new com.google.gson.Gson();
+                            ApiResponse<Object> errResponse = gson.fromJson(errorJson,
+                                    new com.google.gson.reflect.TypeToken<ApiResponse<Object>>() {}.getType());
+                            if (errResponse != null && errResponse.getMessage() != null && !errResponse.getMessage().trim().isEmpty()) {
+                                errorMsg = errResponse.getMessage();
+                            }
+                        }
+                    } catch (Exception ignored) {}
+                    etNewPassword.setError(errorMsg);
+                    etNewPassword.requestFocus();
+                    Toast.makeText(SetNewPasswordActivity.this, errorMsg, Toast.LENGTH_SHORT).show();
                 }
             }
 

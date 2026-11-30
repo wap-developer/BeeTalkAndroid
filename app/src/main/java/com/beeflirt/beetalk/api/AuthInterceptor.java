@@ -45,10 +45,23 @@ public class AuthInterceptor implements Interceptor {
         Response response = chain.proceed(newRequest);
 
         if (response.code() == 401 && !isRefreshRequest(originalRequest)) {
+            if (token == null || token.isEmpty()) {
+                if (SharedPrefManager.getInstance(context).isLoggedIn()) {
+                    Log.w(TAG, "Missing local token on 401, clearing session");
+                    SharedPrefManager.getInstance(context).clearSession();
+                    Intent intent = new Intent(context, LoginActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    context.startActivity(intent);
+                }
+                return response;
+            }
             synchronized (refreshLock) {
-                // Check if another thread already refreshed
+                // Check if another thread already refreshed or cleared session
                 String currentToken = SharedPrefManager.getInstance(context).getToken();
-                if (currentToken != null && !currentToken.equals(token)) {
+                if (currentToken == null || currentToken.isEmpty()) {
+                    return response;
+                }
+                if (!currentToken.equals(token)) {
                     // Token was already refreshed by another thread, retry with new token
                     response.close();
                     Request retryRequest = originalRequest.newBuilder()

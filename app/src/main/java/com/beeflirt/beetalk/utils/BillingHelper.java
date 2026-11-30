@@ -115,7 +115,8 @@ public class BillingHelper {
                 .setProductList(products)
                 .build();
 
-        client.queryProductDetailsAsync(params, (billingResult, productDetailsList) -> {
+        client.queryProductDetailsAsync(params, (billingResult, result) -> {
+            List<ProductDetails> productDetailsList = result != null ? result.getProductDetailsList() : null;
             if (billingResult.getResponseCode() != BillingClient.BillingResponseCode.OK
                     || productDetailsList == null) {
                 Log.w(TAG, "query products failed: " + billingResult.getDebugMessage());
@@ -152,7 +153,8 @@ public class BillingHelper {
                                 .build()))
                 .build();
 
-        client.queryProductDetailsAsync(params, (billingResult, list) -> {
+        client.queryProductDetailsAsync(params, (billingResult, result) -> {
+            List<ProductDetails> list = result != null ? result.getProductDetailsList() : null;
             if (billingResult.getResponseCode() != BillingClient.BillingResponseCode.OK
                     || list == null || list.isEmpty()) {
                 listener.onDevFallback(productId,

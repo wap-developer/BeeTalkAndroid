@@ -5,206 +5,209 @@
     android:layout_width="340dp"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_dialog_loading"
+    android:clipToOutline="true"
+    android:elevation="8dp"
     android:orientation="vertical">
-
-    <!-- Photo header -->
-    <androidx.cardview.widget.CardView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:cardCornerRadius="24dp">
 
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="220dp">
+        android:layout_height="240dp">
 
-        <ImageView
-            android:id="@+id/iv_profile_photo"
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:scaleType="centerCrop"
-            android:src="@drawable/placeholder_profile" />
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp"
+            app:cardUseCompatPadding="false">
 
-        <!-- Gradient overlay -->
+            <ImageView
+                android:id="@+id/iv_profile_photo"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:src="@drawable/placeholder_profile" />
+        </androidx.cardview.widget.CardView>
+
         <View
             android:layout_width="match_parent"
-            android:layout_height="100dp"
+            android:layout_height="120dp"
             android:layout_gravity="bottom"
             android:background="@drawable/gradient_overlay" />
 
-        <!-- Name + Age overlay -->
+        <ImageView
+            android:id="@+id/btn_close"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_gravity="top|end"
+            android:layout_margin="14dp"
+            android:background="@drawable/bg_pill_dark"
+            android:clickable="true"
+            android:contentDescription="Close profile"
+            android:focusable="true"
+            android:padding="9dp"
+            android:src="@drawable/baseline_close_24"
+            android:tint="@android:color/white" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
             android:orientation="vertical"
-            android:paddingBottom="14dp"
-            android:paddingEnd="18dp"
-            android:paddingStart="18dp">
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="18dp">
 
             <TextView
                 android:id="@+id/tv_name_age"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
                 android:fontFamily="@font/harabara"
-                android:shadowColor="#88000000"
+                android:maxLines="1"
+                android:shadowColor="#99000000"
                 android:shadowDx="0"
                 android:shadowDy="1"
                 android:shadowRadius="4"
                 android:textColor="@android:color/white"
-                android:textSize="22sp"
+                android:textSize="26sp"
                 tools:text="Name, 25" />
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/tv_location"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="12dp"
-                    android:layout_height="12dp"
-                    android:src="@drawable/baseline_location_on_24"
-                    app:tint="#EEFFFFFF" />
-
-                <TextView
-                    android:id="@+id/tv_location"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:fontFamily="@font/matcha"
-                    android:textColor="#DDFFFFFF"
-                    android:textSize="12sp"
-                    tools:text="City, Country" />
-
-            </LinearLayout>
-
+                android:layout_marginTop="5dp"
+                android:background="@drawable/bg_pill_dark"
+                android:fontFamily="@font/matcha"
+                android:paddingStart="10dp"
+                android:paddingTop="5dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="5dp"
+                android:textColor="@android:color/white"
+                android:textSize="12sp"
+                tools:text="Jakarta, Indonesia · 1.2 km" />
         </LinearLayout>
-
-        <!-- Close button -->
-        <ImageView
-            android:id="@+id/btn_close"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_gravity="top|end"
-            android:layout_margin="12dp"
-            android:background="@drawable/bg_pill_dark"
-            android:padding="6dp"
-            android:src="@drawable/baseline_close_24"
-            app:tint="@android:color/white" />
-
     </FrameLayout>
 
-    </androidx.cardview.widget.CardView>
-
-    <!-- Profile info -->
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
+        android:fillViewport="false"
+        android:overScrollMode="never">
 
-        <!-- Username -->
-        <TextView
-            android:id="@+id/tv_username"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="14dp"
-            android:fontFamily="@font/harabara"
-            android:textColor="@color/primary"
-            android:textSize="14sp"
-            tools:text="@username" />
-
-        <!-- Bio -->
         <LinearLayout
-            android:id="@+id/layout_bio"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
             android:orientation="vertical"
-            android:visibility="gone">
+            android:paddingStart="20dp"
+            android:paddingTop="18dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="20dp">
 
             <TextView
+                android:id="@+id/tv_username"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:background="@drawable/bg_input_field"
                 android:fontFamily="@font/harabara"
-                android:letterSpacing="0.05"
-                android:text="ABOUT"
+                android:paddingStart="12dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="6dp"
                 android:textColor="@color/primary"
-                android:textSize="11sp" />
+                android:textSize="13sp"
+                tools:text="@username" />
 
-            <TextView
-                android:id="@+id/tv_bio"
+            <LinearLayout
+                android:id="@+id/layout_bio"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:fontFamily="@font/matcha"
-                android:lineSpacingExtra="3dp"
-                android:textColor="@color/text_primary"
-                android:textSize="14sp"
-                tools:text="Bio" />
+                android:layout_marginBottom="14dp"
+                android:background="@drawable/bg_input_field"
+                android:orientation="vertical"
+                android:padding="14dp"
+                android:visibility="gone">
 
-        </LinearLayout>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/harabara"
+                    android:letterSpacing="0.06"
+                    android:text="ABOUT"
+                    android:textColor="@color/primary"
+                    android:textSize="11sp" />
 
-        <!-- Hobbies -->
-        <LinearLayout
-            android:id="@+id/layout_hobbies"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:orientation="vertical"
-            android:visibility="gone">
+                <TextView
+                    android:id="@+id/tv_bio"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/matcha"
+                    android:lineSpacingExtra="3dp"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    tools:text="Bio" />
+            </LinearLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/harabara"
-                android:letterSpacing="0.05"
-                android:text="HOBBIES"
-                android:textColor="@color/primary"
-                android:textSize="11sp" />
-
-            <TextView
-                android:id="@+id/tv_hobbies"
+            <LinearLayout
+                android:id="@+id/layout_hobbies"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:fontFamily="@font/matcha"
-                android:textColor="@color/text_primary"
-                android:textSize="14sp"
-                tools:text="Hobbies" />
+                android:layout_marginBottom="14dp"
+                android:background="@drawable/bg_input_field"
+                android:orientation="vertical"
+                android:padding="14dp"
+                android:visibility="gone">
 
-        </LinearLayout>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/harabara"
+                    android:letterSpacing="0.06"
+                    android:text="HOBBIES"
+                    android:textColor="@color/primary"
+                    android:textSize="11sp" />
 
-        <!-- Dreams -->
-        <LinearLayout
-            android:id="@+id/layout_dreams"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="4dp"
-            android:orientation="vertical"
-            android:visibility="gone">
+                <TextView
+                    android:id="@+id/tv_hobbies"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/matcha"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    tools:text="Hobbies" />
+            </LinearLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/harabara"
-                android:letterSpacing="0.05"
-                android:text="DREAMS"
-                android:textColor="@color/primary"
-                android:textSize="11sp" />
-
-            <TextView
-                android:id="@+id/tv_dreams"
+            <LinearLayout
+                android:id="@+id/layout_dreams"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:fontFamily="@font/matcha"
-                android:textColor="@color/text_primary"
-                android:textSize="14sp"
-                tools:text="Dreams" />
+                android:background="@drawable/bg_input_field"
+                android:orientation="vertical"
+                android:padding="14dp"
+                android:visibility="gone">
 
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/harabara"
+                    android:letterSpacing="0.06"
+                    android:text="DREAMS"
+                    android:textColor="@color/primary"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tv_dreams"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/matcha"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    tools:text="Dreams" />
+            </LinearLayout>
         </LinearLayout>
-
-    </LinearLayout>
-
+    </ScrollView>
 </LinearLayout>

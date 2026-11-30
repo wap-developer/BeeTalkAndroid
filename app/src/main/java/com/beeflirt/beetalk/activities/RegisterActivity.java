@@ -23,7 +23,6 @@ import com.beeflirt.beetalk.R;
 import com.beeflirt.beetalk.api.ApiClient;
 import com.beeflirt.beetalk.api.ApiService;
 import com.beeflirt.beetalk.models.ApiResponse;
-import com.beeflirt.beetalk.utils.AnimationHelper;
 import com.beeflirt.beetalk.utils.SharedPrefManager;
 import com.google.gson.JsonObject;
 
@@ -52,6 +51,22 @@ public class RegisterActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register);
+
+        // Apply EdgeToEdge insets with keyboard (IME) awareness
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
+            int bottomPadding = Math.max(systemBars.bottom, ime.bottom);
+            v.setPadding(systemBars.left, 0, systemBars.right, bottomPadding);
+
+            View backView = findViewById(R.id.btn_back);
+            if (backView != null) {
+                android.view.ViewGroup.MarginLayoutParams params = (android.view.ViewGroup.MarginLayoutParams) backView.getLayoutParams();
+                params.topMargin = systemBars.top + (int) (10 * getResources().getDisplayMetrics().density);
+                backView.setLayoutParams(params);
+            }
+            return insets;
+        });
 
         // Initialize views
         etEmail = findViewById(R.id.et_email);
@@ -84,7 +99,13 @@ public class RegisterActivity extends BaseActivity {
         btnRegister.setOnClickListener(v -> attemptRegister());
 
         // Login text click
-        tvLogin.setOnClickListener(v -> finish());
+        tvLogin.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+             Intent i = new Intent(RegisterActivity.this, LoginActivity.class);
+             startActivity(i);
+             finish();
+            }});
 
         // Back button
         if (btnBack != null) btnBack.setOnClickListener(v -> finish());
@@ -105,9 +126,6 @@ public class RegisterActivity extends BaseActivity {
 
         // Gender toggle buttons
         setupGenderToggle();
-
-        // Apply entrance animations
-        setupAnimations();
     }
 
     private void setupGenderToggle() {
@@ -137,39 +155,6 @@ public class RegisterActivity extends BaseActivity {
                     gender.equals("female") ? R.id.rb_female : R.id.rb_other;
             rgGender.check(radioId);
         }
-    }
-
-    private void setupAnimations() {
-        // Form fields with stagger
-        AnimationHelper.slideUpFadeIn(etEmail, 100);
-        AnimationHelper.slideUpFadeIn(etUsername, 150);
-        AnimationHelper.slideUpFadeIn(etName, 200);
-        AnimationHelper.slideUpFadeIn(etPassword, 250);
-        AnimationHelper.slideUpFadeIn(etConfirmPassword, 300);
-        AnimationHelper.slideUpFadeIn(etBirthDate, 350);
-        AnimationHelper.slideUpFadeIn(etBio, 400);
-
-        // Checkbox and links
-        if (cbAgreeTerms != null) {
-            AnimationHelper.slideUpFadeIn(cbAgreeTerms, 450);
-        }
-
-        // Register button
-        AnimationHelper.slideUpFadeIn(btnRegister, 500);
-
-        // Login text
-        AnimationHelper.slideUpFadeIn(tvLogin, 550);
-
-        // Button press effect
-        btnRegister.setOnTouchListener((v, event) -> {
-            if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
-                v.animate().scaleX(0.95f).scaleY(0.95f).setDuration(100).start();
-            } else if (event.getAction() == android.view.MotionEvent.ACTION_UP ||
-                    event.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
-                v.animate().scaleX(1f).scaleY(1f).setDuration(100).start();
-            }
-            return false;
-        });
     }
 
     private void attemptRegister() {

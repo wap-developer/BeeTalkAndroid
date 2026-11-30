@@ -1,11 +1,7 @@
 package com.beeflirt.beetalk.activities;
 
-import static com.beeflirt.beetalk.adsconfig.SettingAds.ON_OFF_ADS;
-
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
-import android.animation.AnimatorSet;
-import android.animation.ObjectAnimator;
 import android.content.Context;
 import android.content.Intent;
 import android.net.ConnectivityManager;
@@ -20,7 +16,6 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.animation.AccelerateDecelerateInterpolator;
-import android.view.animation.OvershootInterpolator;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -56,12 +51,12 @@ public class SplashActivity extends BaseActivity {
 
     private static final int SPLASH_DELAY = 2500; // 2.5 seconds
 
-    private CardView cardLogo;
-    private ImageView ivLogo, loader;
+    private ImageView loader;
     private TextView tvAppName;
     private TextView tvTagline;
 
     private static final String TAG = "SplashActivity";
+    private boolean updateFlowStarted;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -69,16 +64,11 @@ public class SplashActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
 
-        cardLogo = findViewById(R.id.card_logo);
-        ivLogo = findViewById(R.id.iv_logo);
         tvAppName = findViewById(R.id.tv_app_name);
         tvTagline = findViewById(R.id.tv_tagline);
         loader = findViewById(R.id.progress);
 
-        // State awal diset langsung agar tidak ada kedipan tampilan sebelum animasi
-        cardLogo.setScaleX(0f);
-        cardLogo.setScaleY(0f);
-        cardLogo.setAlpha(0f);
+        // Logo tampil statis tanpa animasi.
         tvAppName.setAlpha(0f);
         tvAppName.setTranslationY(50f);
         tvTagline.setAlpha(0f);
@@ -86,13 +76,7 @@ public class SplashActivity extends BaseActivity {
 
         Glide.with(this).load(R.drawable.loader).into(loader);
 
-        // Eksekusi animasi setelah layout pass pertama selesai agar tidak skip frame
-        cardLogo.post(() -> {
-            if (isFinishing() || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1 && isDestroyed())) {
-                return;
-            }
-            startAnimations();
-        });
+        startTextAnimations();
 
         // Track session di background thread agar disk I/O tidak membebani main thread
         new Thread(() -> ReviewHelper.trackSession(SplashActivity.this)).start();
@@ -108,47 +92,14 @@ public class SplashActivity extends BaseActivity {
 
     private void initAdsAndFlow() {
         Ads.CheckAds(this);
-        if (ON_OFF_ADS.equals("1")) {
-            if (checkConnectivity()) {
-                loadUrlData();
-            } else {
-                nointernetp();
-            }
+        if (checkConnectivity()) {
+            loadUrlData();
         } else {
-            new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                navigateToNextScreen();
-            }, SPLASH_DELAY);
+            nointernetp();
         }
     }
 
-    private void startAnimations() {
-        // Aktifkan hardware layer agar rendering shadow CardView halus di GPU
-        cardLogo.setLayerType(View.LAYER_TYPE_HARDWARE, null);
-
-        // Skala logo dengan kurva pantulan natural dari OvershootInterpolator
-        ObjectAnimator scaleX = ObjectAnimator.ofFloat(cardLogo, "scaleX", 0f, 1f);
-        ObjectAnimator scaleY = ObjectAnimator.ofFloat(cardLogo, "scaleY", 0f, 1f);
-        ObjectAnimator alpha = ObjectAnimator.ofFloat(cardLogo, "alpha", 0f, 1f);
-
-        AnimatorSet logoSet = new AnimatorSet();
-        logoSet.playTogether(scaleX, scaleY, alpha);
-        logoSet.setDuration(600);
-        logoSet.setInterpolator(new OvershootInterpolator(1.2f));
-
-        logoSet.addListener(new AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(Animator animation) {
-                cardLogo.setLayerType(View.LAYER_TYPE_NONE, null);
-            }
-        });
-
-        // Rotasi logo
-        ObjectAnimator rotation = ObjectAnimator.ofFloat(ivLogo, "rotation", 0f, 360f);
-        rotation.setDuration(800);
-        rotation.setStartDelay(100);
-        rotation.setInterpolator(new AccelerateDecelerateInterpolator());
-
-        // Animasi teks nama app
+    private void startTextAnimations() {
         tvAppName.animate()
                 .alpha(1f)
                 .translationY(0f)
@@ -157,7 +108,6 @@ public class SplashActivity extends BaseActivity {
                 .setInterpolator(new AccelerateDecelerateInterpolator())
                 .start();
 
-        // Animasi teks tagline
         tvTagline.animate()
                 .alpha(1f)
                 .translationY(0f)
@@ -165,45 +115,30 @@ public class SplashActivity extends BaseActivity {
                 .setStartDelay(550)
                 .setInterpolator(new AccelerateDecelerateInterpolator())
                 .start();
-
-        // Mulai animasi logo
-        logoSet.start();
-        rotation.start();
     }
 
     private void navigateToNextScreen() {
-        // Fade out animation before navigation
-        View rootView = findViewById(android.R.id.content);
-        rootView.animate()
-                .alpha(0f)
-                .setDuration(600)
-                .setListener(new AnimatorListenerAdapter() {
-                    @Override
-                    public void onAnimationEnd(Animator animation) {
-                        SharedPrefManager prefManager = SharedPrefManager.getInstance(SplashActivity.this);
+        SharedPrefManager prefManager = SharedPrefManager.getInstance(SplashActivity.this);
 
-                        // Check if onboarding completed
-                        android.content.SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
-                        boolean onboardingCompleted = prefs.getBoolean("onboarding_completed", false);
+        // Check if onboarding completed
+        android.content.SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
+        boolean onboardingCompleted = prefs.getBoolean("onboarding_completed", false);
 
-                        Intent intent;
-                        if (prefManager.isLoggedIn()) {
-                            // User is already logged in, go straight to Home
-                            intent = new Intent(SplashActivity.this, MainActivity.class);
-                        } else if (!onboardingCompleted) {
-                            // First time user who hasn't seen onboarding - show Language selection
-                            intent = new Intent(SplashActivity.this, LanguageActivity.class);
-                        } else {
-                            // User finished onboarding but is not logged in
-                            intent = new Intent(SplashActivity.this, LanguageActivity.class);
-                        }
+        Intent intent;
+        if (prefManager.isLoggedIn()) {
+            // User is already logged in, go straight to Home
+            intent = new Intent(SplashActivity.this, MainActivity.class);
+        } else if (!onboardingCompleted) {
+            // First time user who hasn't seen onboarding - show Language selection
+            intent = new Intent(SplashActivity.this, LanguageActivity.class);
+        } else {
+            // User finished onboarding but is not logged in
+            intent = new Intent(SplashActivity.this, LanguageActivity.class);
+        }
 
-                        startActivity(intent);
-                        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
-                        finish();
-                    }
-                })
-                .start();
+        super.startActivity(intent);
+        super.finish();
+        overridePendingTransition(R.anim.fade_in, R.anim.fade_out);
     }
 
     private void nointernetp() {
@@ -270,6 +205,9 @@ public class SplashActivity extends BaseActivity {
                     for (int i = 0; i < contacts.length(); i++) {
                         JSONObject c = contacts.getJSONObject(i);
 
+                        // Global ad kill switch; fail closed when config omits this field.
+                        SettingAds.ADS_ENABLED = c.optBoolean("ads_enabled", false);
+
                         // Waterfall priority
                         SettingAds.WATERFALL_PRIORITY = c.optString("waterfall_priority", "applovin");
 
@@ -294,6 +232,7 @@ public class SplashActivity extends BaseActivity {
 
                         // Advanced settings
                         SettingAds.INTERVAL_CAPS = c.optInt("interval_caps", 0);
+                        SettingAds.SWIPES_BEFORE_INTERSTITIAL = Math.max(1, c.optInt("swipes_before_interstitial", 5));
                         SettingAds.CHILD_DIRECT_GDPR = c.optBoolean("child_gdpr", false);
                         SettingAds.STATUS_APP = c.optString("status_app", "0");
                         SettingAds.SUSPENSION_MESSAGE = c.optString("suspension_message", SettingAds.SUSPENSION_MESSAGE);
@@ -362,15 +301,23 @@ public class SplashActivity extends BaseActivity {
                             return;
                         }
 
-                        // Cek update Play Store dulu sebelum lanjut, sesuai mode dari admin
-                        com.beeflirt.beetalk.utils.AppUpdateHelper.checkAndPromptUpdate(
-                                SplashActivity.this,
-                                SettingAds.UPDATE_MODE,
-                                () -> new Handler(Looper.getMainLooper()).postDelayed(
-                                        () -> navigateToNextScreen(),
-                                        SPLASH_DELAY
-                                )
-                        );
+                        // Resolve consent before any screen can request ads.
+                        Ads.LoadGDPR(SplashActivity.this, canRequestAds -> {
+                            if (!canRequestAds) {
+                                Log.i(TAG, "Ad requests blocked by consent state");
+                            }
+                            if (isFinishing() || isDestroyed()) return;
+                            updateFlowStarted = true;
+                            com.beeflirt.beetalk.utils.AppUpdateHelper.checkAndPromptUpdate(
+                                    SplashActivity.this,
+                                    SettingAds.UPDATE_MODE,
+                                    () -> {
+                                        updateFlowStarted = false;
+                                        new Handler(Looper.getMainLooper()).postDelayed(
+                                                () -> navigateToNextScreen(), SPLASH_DELAY);
+                                    }
+                            );
+                        });
 
                         Log.d(TAG, "Ad config loaded: priority=" + SettingAds.WATERFALL_PRIORITY +
                                 ", interval_caps=" + SettingAds.INTERVAL_CAPS +
@@ -422,5 +369,29 @@ public class SplashActivity extends BaseActivity {
         }
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (updateFlowStarted) {
+            com.beeflirt.beetalk.utils.AppUpdateHelper.resumeUpdateCheck(this);
+        }
+    }
 
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != com.beeflirt.beetalk.utils.AppUpdateHelper.REQUEST_CODE_UPDATE) return;
+
+        updateFlowStarted = false;
+        if (resultCode != RESULT_OK) {
+            Log.w(TAG, "In-app update flow cancelled or failed: " + resultCode);
+        }
+        com.beeflirt.beetalk.utils.AppUpdateHelper.resumeUpdateCheck(this);
+    }
+
+    @Override
+    protected void onDestroy() {
+        com.beeflirt.beetalk.utils.AppUpdateHelper.unregisterListener();
+        super.onDestroy();
+    }
 }

@@ -74,7 +74,7 @@ public class CardStackAdapter extends RecyclerView.Adapter<CardStackAdapter.View
                             .centerCrop()
                             .diskCacheStrategy(DiskCacheStrategy.ALL)
                             .placeholder(R.drawable.placeholder_profile)
-                            .error(R.drawable.placeholder_error))
+                            .error(R.drawable.placeholder_profile))
                     .into(holder.ivPhoto);
         } else {
             holder.ivPhoto.setImageResource(R.drawable.placeholder_profile);

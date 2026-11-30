@@ -1,6 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.BeeTalkLite" parent="Theme.Material3.DayNight.NoActionBar">
+    <!-- Base application theme (Light only). -->
+    <style name="Base.Theme.BeeTalkLite" parent="Theme.Material3.Light.NoActionBar">
         <!-- Customize your light theme here. -->
 
         <!-- ✅ Override warna default M3 (ungu) dengan warna aplikasi -->
@@ -10,10 +10,23 @@
         <item name="colorOnSecondary">@color/white</item>
         <item name="colorSecondaryContainer">@android:color/transparent</item>
         <item name="colorError">@color/error</item>
-        <item name="android:colorBackground">@color/background</item>
+        <item name="android:windowBackground">@color/white</item>
+        <item name="android:colorBackground">@color/white</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
 
         <!-- Material Calendar Theme for DatePicker -->
         <item name="materialCalendarTheme">@style/ThemeOverlay.Material3.MaterialCalendar</item>
+        <item name="bottomSheetDialogTheme">@style/Theme.Material3.Light.BottomSheetDialog</item>
+        <item name="android:windowAnimationStyle">@style/SmoothActivityAnimation</item>
+    </style>
+
+    <style name="SmoothActivityAnimation" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/activity_open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/activity_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/activity_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/activity_close_exit</item>
     </style>
 
     <style name="Theme.BeeTalkLite" parent="Base.Theme.BeeTalkLite" />

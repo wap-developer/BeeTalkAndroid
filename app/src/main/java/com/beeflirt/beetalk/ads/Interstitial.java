@@ -15,12 +15,12 @@ import com.applovin.mediation.MaxAd;
 import com.applovin.mediation.MaxAdListener;
 import com.applovin.mediation.MaxError;
 import com.applovin.mediation.ads.MaxInterstitialAd;
-import com.google.android.gms.ads.AdError;
-import com.google.android.gms.ads.AdRequest;
-import com.google.android.gms.ads.FullScreenContentCallback;
-import com.google.android.gms.ads.LoadAdError;
-import com.google.android.gms.ads.interstitial.InterstitialAd;
-import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback;
+import com.google.android.libraries.ads.mobile.sdk.common.AdRequest;
+import com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError;
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError;
+import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAd;
+import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdEventCallback;
 
 public class Interstitial {
 
@@ -31,6 +31,7 @@ public class Interstitial {
     public static long lastShownTime = 0;
     public static boolean isLoading = false;
     public static boolean isInterstitialReady = false;
+    private static String loadedPlacement = SettingAds.PLACEMENT_INTERSTITIAL_MAIN_SELECT;
 
     public static final String TAG = "Interstitial";
 
@@ -50,6 +51,7 @@ public class Interstitial {
         }
         isLoading = true;
         isInterstitialReady = false;
+        loadedPlacement = placement;
 
         boolean applovinOn = SettingAds.isPlacementEnabled(placement, SettingAds.NETWORK_APPLOVIN);
         boolean admobOn = SettingAds.isPlacementEnabled(placement, SettingAds.NETWORK_ADMOB);
@@ -105,7 +107,7 @@ public class Interstitial {
             public void onAdHidden(@NonNull MaxAd maxAd) {
                 Log.d(TAG, "AppLovin interstitial dismissed → reloading...");
                 if (!activity.isFinishing() && !activity.isDestroyed()) {
-                    loadAds(activity);
+                    loadAds(activity, loadedPlacement);
                 }
             }
 
@@ -127,7 +129,7 @@ public class Interstitial {
                     new Handler(Looper.getMainLooper()).postDelayed(() -> {
                         if (!activity.isFinishing() && !activity.isDestroyed()) {
                             Log.d(TAG, "Retrying AppLovin interstitial...");
-                            loadAds(activity);
+                            loadAds(activity, loadedPlacement);
                         }
                     }, 10000);
                 }
@@ -139,7 +141,7 @@ public class Interstitial {
                 isLoading = false;
                 isInterstitialReady = false;
                 if (!activity.isFinishing() && !activity.isDestroyed()) {
-                    loadAds(activity);
+                    loadAds(activity, loadedPlacement);
                 }
             }
         });
@@ -155,8 +157,8 @@ public class Interstitial {
     public static void LoadAdmob(Activity activity, String idAdmob, String idApplovinBackup) {
         Log.d(TAG, "Loading AdMob interstitial" + (hasBackup(idApplovinBackup) ? " (AppLovin backup tersedia)" : "") + "...");
 
-        AdRequest adRequest = new AdRequest.Builder().build();
-        InterstitialAd.load(activity, idAdmob, adRequest, new InterstitialAdLoadCallback() {
+        AdRequest adRequest = new AdRequest.Builder(idAdmob).build();
+        InterstitialAd.load(adRequest, new AdLoadCallback<InterstitialAd>() {
 
             @Override
             public void onAdLoaded(@NonNull InterstitialAd ad) {
@@ -165,7 +167,7 @@ public class Interstitial {
                 isLoading = false;
                 isInterstitialReady = true;
 
-                mInterstitialAd.setFullScreenContentCallback(new FullScreenContentCallback() {
+                ad.setAdEventCallback(new InterstitialAdEventCallback() {
                     @Override
                     public void onAdShowedFullScreenContent() {
                         Log.d(TAG, "AdMob interstitial showed");
@@ -178,18 +180,18 @@ public class Interstitial {
                         mInterstitialAd = null;
                         isInterstitialReady = false;
                         if (!activity.isFinishing() && !activity.isDestroyed()) {
-                            loadAds(activity);
+                            loadAds(activity, loadedPlacement);
                         }
                     }
 
                     @Override
-                    public void onAdFailedToShowFullScreenContent(@NonNull AdError error) {
+                    public void onAdFailedToShowFullScreenContent(@NonNull FullScreenContentError error) {
                         Log.e(TAG, "AdMob interstitial gagal show: " + error.getMessage());
                         mInterstitialAd = null;
                         isLoading = false;
                         isInterstitialReady = false;
                         if (!activity.isFinishing() && !activity.isDestroyed()) {
-                            loadAds(activity);
+                            loadAds(activity, loadedPlacement);
                         }
                     }
                 });
@@ -211,7 +213,7 @@ public class Interstitial {
                     new Handler(Looper.getMainLooper()).postDelayed(() -> {
                         if (!activity.isFinishing() && !activity.isDestroyed()) {
                             Log.d(TAG, "Retrying AdMob interstitial...");
-                            loadAds(activity);
+                            loadAds(activity, loadedPlacement);
                         }
                     }, 10000);
                 }
@@ -290,11 +292,11 @@ public class Interstitial {
             @Override public void onAdDisplayFailed(@NonNull MaxAd ad, @NonNull MaxError e) {
                 isInterstitialReady = false;
                 if (callback != null) callback.onDismissed();
-                if (!activity.isFinishing() && !activity.isDestroyed()) loadAds(activity);
+                if (!activity.isFinishing() && !activity.isDestroyed()) loadAds(activity, loadedPlacement);
             }
             @Override public void onAdHidden(@NonNull MaxAd ad) {
                 if (callback != null) callback.onDismissed();
-                if (!activity.isFinishing() && !activity.isDestroyed()) loadAds(activity);
+                if (!activity.isFinishing() && !activity.isDestroyed()) loadAds(activity, loadedPlacement);
             }
         });
         interstitialAd.showAd(activity);
@@ -310,20 +312,20 @@ public class Interstitial {
             if (callback != null) callback.onDismissed();
             return;
         }
-        mInterstitialAd.setFullScreenContentCallback(new com.google.android.gms.ads.FullScreenContentCallback() {
+        mInterstitialAd.setAdEventCallback(new InterstitialAdEventCallback() {
             @Override
             public void onAdDismissedFullScreenContent() {
                 mInterstitialAd = null;
                 isInterstitialReady = false;
                 if (callback != null) callback.onDismissed();
-                if (!activity.isFinishing() && !activity.isDestroyed()) loadAds(activity);
+                if (!activity.isFinishing() && !activity.isDestroyed()) loadAds(activity, loadedPlacement);
             }
             @Override
-            public void onAdFailedToShowFullScreenContent(@NonNull com.google.android.gms.ads.AdError error) {
+            public void onAdFailedToShowFullScreenContent(@NonNull FullScreenContentError error) {
                 mInterstitialAd = null;
                 isInterstitialReady = false;
                 if (callback != null) callback.onDismissed();
-                if (!activity.isFinishing() && !activity.isDestroyed()) loadAds(activity);
+                if (!activity.isFinishing() && !activity.isDestroyed()) loadAds(activity, loadedPlacement);
             }
             @Override
             public void onAdShowedFullScreenContent() { isInterstitialReady = false; }

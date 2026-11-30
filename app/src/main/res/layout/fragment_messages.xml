@@ -154,14 +154,15 @@
                 </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
                 <!-- Loading -->
-                <com.google.android.material.progressindicator.CircularProgressIndicator
+                <com.airbnb.lottie.LottieAnimationView
                     android:id="@+id/progress_bar"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="120dp"
+                    android:layout_height="120dp"
                     android:layout_gravity="center"
-                    android:indeterminate="true"
                     android:visibility="gone"
-                    app:indicatorColor="@color/primary" />
+                    app:lottie_rawRes="@raw/loading"
+                    app:lottie_autoPlay="true"
+                    app:lottie_loop="true" />
 
                 <!-- Empty State -->
                 <LinearLayout

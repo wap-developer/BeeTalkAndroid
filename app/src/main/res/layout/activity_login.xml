@@ -17,7 +17,7 @@
         <RelativeLayout
             android:id="@+id/headerSection"
             android:layout_width="match_parent"
-            android:layout_height="300dp"
+            android:layout_height="260dp"
             android:background="@drawable/bg_login_header"
             app:layout_constraintTop_toTopOf="parent">
 
@@ -34,8 +34,8 @@
             <!-- Illustration -->
             <com.airbnb.lottie.LottieAnimationView
                 android:id="@+id/lottieTop"
-                android:layout_width="230dp"
-                android:layout_height="230dp"
+                android:layout_width="200dp"
+                android:layout_height="200dp"
                 android:layout_centerHorizontal="true"
                 android:layout_marginTop="20dp"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -53,8 +53,8 @@
             android:id="@+id/loginCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="24dp"
-            android:layout_marginEnd="24dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
             android:layout_marginTop="-40dp"
             android:translationY="-30dp"
             android:elevation="12dp"
@@ -66,7 +66,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="33dp">
+                android:padding="20dp">
 
                 <!-- Title -->
                 <TextView
@@ -90,7 +90,7 @@
                     android:fontFamily="@font/matcha"
                     android:layout_gravity="center_horizontal"
                     android:layout_marginTop="6dp"
-                    android:layout_marginBottom="28dp" />
+                    android:layout_marginBottom="20dp" />
 
                 <!-- Email Label -->
                 <TextView
@@ -101,6 +101,7 @@
                     android:textColor="#7A7A7A"
                     android:textStyle="bold"
                     android:fontFamily="@font/harabara"
+                    android:layout_marginTop="20dp"
                     android:layout_marginBottom="6dp"
                     android:layout_marginStart="4dp" />
 
@@ -111,8 +112,8 @@
                     android:layout_height="52dp"
                     android:hint="@string/enter_email"
                     android:inputType="textEmailAddress"
-                    android:paddingStart="20dp"
-                    android:paddingEnd="20dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
                     android:background="@drawable/bg_input_field"
                     android:textSize="15sp"
                     android:textColor="#333333"
@@ -149,8 +150,8 @@
                         android:layout_height="52dp"
                         android:hint="@string/enter_password"
                         android:inputType="textPassword"
-                        android:paddingStart="20dp"
-                        android:paddingEnd="48dp"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="40dp"
                         android:background="@drawable/bg_input_field"
                         android:textSize="15sp"
                         android:textColor="#333333"

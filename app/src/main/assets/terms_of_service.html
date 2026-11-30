@@ -2,113 +2,280 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Terms and Conditions - Bee Talk Lite</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Terms of Service - BeeTalk Lite</title>
     <style>
+        :root {
+            --primary: #F2BA3D;
+            --primary-dark: #DFA427;
+            --primary-light: #FFF8E7;
+            --text-title: #1E1E1E;
+            --text-body: #424242;
+            --text-muted: #7E7E7E;
+            --bg-page: #F6F7FB;
+            --card-bg: #FFFFFF;
+            --border-color: #EFEFEF;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Roboto", "Segoe UI", sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-body);
             line-height: 1.6;
-            color: #333;
-            max-width: 800px;
-            margin: 0 auto;
+            font-size: 14px;
+            padding: 16px 16px 40px 16px;
+        }
+
+        .header-card {
+            background: linear-gradient(135deg, #FFFFFF 0%, #FFFDF7 100%);
+            border: 1px solid #F3EBD7;
+            border-radius: var(--radius-lg);
             padding: 20px;
-            background-color: #f4f4f9;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 14px rgba(242, 186, 61, 0.08);
         }
-        .container {
-            background-color: #fff;
-            padding: 40px;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+
+        .badge {
+            display: inline-block;
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+            font-weight: 700;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid #FFE6A8;
+            margin-bottom: 10px;
         }
+
         h1 {
-            color: #2c3e50;
-            border-bottom: 2px solid #27ae60;
-            padding-bottom: 10px;
+            color: var(--text-title);
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            margin-bottom: 4px;
         }
-        h2 {
-            color: #27ae60;
-            margin-top: 25px;
-            font-size: 1.4em;
-        }
-        p, li {
-            margin-bottom: 15px;
-        }
+
         .last-updated {
-            font-style: italic;
-            color: #7f8c8d;
+            color: var(--text-muted);
+            font-size: 12px;
+            margin-bottom: 12px;
         }
-        .warning {
-            border-left: 4px solid #e74c3c;
-            padding-left: 15px;
-            background-color: #fdf2f2;
-            padding: 10px;
-            border-radius: 0 4px 4px 0;
+
+        .intro-text {
+            color: var(--text-body);
+            font-size: 13.5px;
+            line-height: 1.55;
         }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        h2 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-title);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        p {
+            margin-bottom: 10px;
+            color: var(--text-body);
+            line-height: 1.55;
+        }
+
+        ul {
+            list-style: none;
+            padding-left: 0;
+            margin-top: 8px;
+            margin-bottom: 12px;
+        }
+
+        li {
+            position: relative;
+            padding-left: 18px;
+            margin-bottom: 8px;
+            color: var(--text-body);
+            line-height: 1.45;
+        }
+
+        li::before {
+            content: "•";
+            position: absolute;
+            left: 4px;
+            top: 0;
+            color: var(--primary);
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        .warning-box {
+            background-color: #FEF2F2;
+            border-left: 4px solid #EF4444;
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            padding: 12px 14px;
+            margin: 12px 0;
+            font-size: 13px;
+        }
+
+        .warning-box strong {
+            color: #B91C1C;
+        }
+
+        .contact-card {
+            background: #FAFAFC;
+            border: 1px dashed #D5D7E1;
+            border-radius: var(--radius-md);
+            padding: 14px;
+            margin-top: 10px;
+        }
+
+        .contact-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            font-size: 13px;
+            border-bottom: 1px solid #EDEDF2;
+        }
+
+        .contact-item:last-child {
+            border-bottom: none;
+        }
+
+        .contact-label {
+            color: var(--text-muted);
+        }
+
+        .contact-val {
+            color: var(--text-title);
+            font-weight: 600;
+        }
+
         footer {
-            margin-top: 30px;
+            margin-top: 24px;
             text-align: center;
-            font-size: 0.9em;
-            color: #bdc3c7;
+            font-size: 11px;
+            color: var(--text-muted);
         }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <h1>Terms and Conditions</h1>
-    <p class="last-updated">Last Updated: April 14, 2026</p>
-
-    <p>By downloading or using <strong>Bee Talk Lite</strong>, these terms will automatically apply to you – you should make sure therefore that you read them carefully before using the app.</p>
-
-    <h2>1. Eligibility</h2>
-    <p>You must be at least <strong>18 years of age</strong> to create an account on Bee Talk Lite and use the Service. By creating an account and using the Service, you represent and warrant that:</p>
-    <ul>
-        <li>You can form a binding contract with Bee Talk Lite.</li>
-        <li>You will comply with this Agreement and all applicable local, state, national, and international laws.</li>
-        <li>You have never been convicted of a felony or any crime involving violence, sexual misconduct, or harassment.</li>
-    </ul>
-
-    <h2>2. Account Security</h2>
-    <p>You are responsible for maintaining the confidentiality of your login credentials and for all activities that occur under those credentials. If you think someone has gained access to your account, please contact us immediately.</p>
-
-    <h2>3. Prohibited Content & Activities</h2>
-    <div class="warning">
-        <p>Bee Talk Lite has a <strong>zero-tolerance policy</strong> for abusive behavior. You agree NOT to:</p>
+    <!-- Header Hero -->
+    <div class="header-card">
+        <span class="badge">Official Terms &amp; Rules</span>
+        <h1>Terms of Service</h1>
+        <div class="last-updated">Last Updated: October 30, 2026 • Version 3.0.1</div>
+        <p class="intro-text">
+            By downloading or accessing <strong>BeeTalk Lite</strong>, you agree to be bound by these Terms of Service. Please read them thoroughly before connecting.
+        </p>
     </div>
-    <ul>
-        <li>Post any content that is hate speech, threatening, sexually explicit, or pornographic.</li>
-        <li>Incites violence or contains nudity or graphic/gratuitous violence.</li>
-        <li>Spam, solicit money from, or defraud any members.</li>
-        <li>Use the app for any commercial purposes (advertising, link sharing, etc.) without our consent.</li>
-        <li>Harass, bully, stalk, intimidate, or defame any person.</li>
-    </ul>
 
-    <h2>4. Content Ownership</h2>
-    <p>You own the content you post on Bee Talk Lite. However, by uploading content, you grant us a non-exclusive, royalty-free, worldwide license to use, display, and reproduce that content for the purpose of operating the service.</p>
+    <!-- Section 1 -->
+    <div class="card">
+        <h2><span class="section-num">1</span> Eligibility (18+)</h2>
+        <p>You must be at least <strong>18 years of age</strong> to create an account and access BeeTalk Lite. By signing up, you represent and warrant that:</p>
+        <ul>
+            <li>You can form a binding legal contract with BeeTalk Lite.</li>
+            <li>You will abide by all applicable local, national, and international laws.</li>
+            <li>You have never been convicted of a felony or crimes involving violence or sexual offenses.</li>
+        </ul>
+    </div>
 
-    <h2>5. Third-Party Services</h2>
-    <p>The app uses third-party services (AdMob, AppLovin, and Firebase) that declare their own Terms and Conditions. We are not responsible for the content or privacy practices of these third-party services.</p>
+    <!-- Section 2 -->
+    <div class="card">
+        <h2><span class="section-num">2</span> Account Security</h2>
+        <p>You are solely responsible for maintaining the confidentiality of your login credentials and for any activity conducted through your account. If you suspect unauthorized access, contact support immediately.</p>
+    </div>
 
-    <h2>6. Termination of Service</h2>
-    <p>We reserve the right to suspend or terminate your account at any time, without notice, if we believe you have violated these Terms. In the event of termination, you will not be entitled to any refunds for unused features or virtual items.</p>
+    <!-- Section 3 -->
+    <div class="card">
+        <h2><span class="section-num">3</span> Prohibited Conduct &amp; Content</h2>
+        <div class="warning-box">
+            <strong>Zero-Tolerance Policy:</strong>
+            BeeTalk Lite maintains a zero-tolerance policy towards abusive, predatory, or illegal behavior.
+        </div>
+        <p>You strictly agree not to:</p>
+        <ul>
+            <li>Post hate speech, harassment, threats, defamation, or sexually explicit/pornographic media.</li>
+            <li>Solicit money, perpetrate financial scams, or harvest user data.</li>
+            <li>Use the platform for unsolicited advertising or commercial spam.</li>
+            <li>Impersonate any person or brand without authorization.</li>
+            <li>Attempt to reverse-engineer, exploit, or disrupt server infrastructure.</li>
+        </ul>
+    </div>
 
-    <h2>7. Limitation of Liability</h2>
-    <p><strong>Bee Talk Lite</strong> is provided "as is." We are not responsible for the conduct of any user on or off the service. You agree to use caution in all interactions with other members, especially if you decide to communicate off the service or meet in person.</p>
+    <!-- Section 4 -->
+    <div class="card">
+        <h2><span class="section-num">4</span> Content Ownership &amp; License</h2>
+        <p>You retain ownership of any photos and bio text you post. You grant BeeTalk Lite a non-exclusive, worldwide, royalty-free license to display, host, and distribute your profile content within the application for social discovery.</p>
+    </div>
 
-    <h2>8. Changes to These Terms</h2>
-    <p>We may update our Terms and Conditions from time to time. You are advised to review this page periodically for any changes. Changes are effective immediately after they are posted on this page.</p>
+    <!-- Section 5 -->
+    <div class="card">
+        <h2><span class="section-num">5</span> Termination of Account</h2>
+        <p>We reserve the right to suspend or permanently ban any account found in violation of these terms without prior notice. Terminated accounts forfeit access to virtual items, boosts, or subscriptions.</p>
+    </div>
 
-    <h2>9. Contact Us</h2>
-    <p>If you have any questions or suggestions about our Terms and Conditions, do not hesitate to contact us at:</p>
-    <p>
-        <strong>Email:</strong> rext.digital@outlook.com<br>
-        <strong>Developer:</strong> RexT Digital
-    </p>
-</div>
+    <!-- Section 6 -->
+    <div class="card">
+        <h2><span class="section-num">6</span> Limitation of Liability</h2>
+        <p><strong>BeeTalk Lite</strong> is provided on an "as is" and "as available" basis. We are not responsible for off-app conduct or interactions between users. Always exercise caution and common sense when meeting people online.</p>
+    </div>
 
-<footer>
-    &copy; 2026 Bee Talk Lite. All rights reserved.
-</footer>
+    <!-- Section 7 -->
+    <div class="card">
+        <h2><span class="section-num">7</span> Contact Us</h2>
+        <p>If you have any questions regarding these Terms, please contact our legal desk:</p>
+        <div class="contact-card">
+            <div class="contact-item">
+                <span class="contact-label">Email Support</span>
+                <span class="contact-val">rext.digital@outlook.com</span>
+            </div>
+            <div class="contact-item">
+                <span class="contact-label">Developer</span>
+                <span class="contact-val">RexT Digital Studio</span>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 BeeTalk Lite • All Rights Reserved.
+    </footer>
 
 </body>
 </html>

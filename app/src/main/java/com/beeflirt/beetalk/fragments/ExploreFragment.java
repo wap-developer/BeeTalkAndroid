@@ -5,6 +5,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
@@ -48,6 +49,7 @@ public class ExploreFragment extends Fragment {
     private static final String TAG = "ExploreFragment";
     private static final int PAGE_SIZE = 20;
     private static final int USERS_PAGE_SIZE = 10;
+    private static final int REQUEST_GALLERY_DETAIL = 1001;
 
     private RecyclerView rvExploreUsers, rvGalleryFeed;
     private LinearLayout layoutEmptyFeed;
@@ -55,6 +57,7 @@ public class ExploreFragment extends Fragment {
     private SwipeRefreshLayout swipeRefreshLayout;
     private NestedScrollView nestedScrollView;
     private ProgressBar progressLoadMore;
+    private View layoutLoading;
 
     private ExploreUsersAdapter usersAdapter;
     private GalleryFeedAdapter feedAdapter;
@@ -68,10 +71,13 @@ public class ExploreFragment extends Fragment {
     private int feedOffset = 0;
     private boolean isLoadingUsers = false;
     private boolean isLoadingFeed = false;
+    private boolean hasResumedOnce = false;
     private boolean hasMoreUsers = true;
     private boolean hasMoreFeed = true;
     private Set<Integer> loadedUserIds = new HashSet<>();
     private Set<Integer> loadedPostIds = new HashSet<>();
+    private boolean isInitialUsersLoading = false;
+    private boolean isInitialFeedLoading = false;
 
     @Nullable
     @Override
@@ -89,6 +95,14 @@ public class ExploreFragment extends Fragment {
         swipeRefreshLayout = view.findViewById(R.id.swipe_refresh);
         nestedScrollView = view.findViewById(R.id.nested_scroll_view);
         progressLoadMore = view.findViewById(R.id.progress_load_more);
+        layoutLoading = view.findViewById(R.id.layout_loading);
+
+        View btnNotifications = view.findViewById(R.id.btn_notifications);
+        View unreadBadge = view.findViewById(R.id.badge_unread);
+        if (btnNotifications != null) {
+            btnNotifications.setOnClickListener(v -> startActivity(new android.content.Intent(requireContext(), com.beeflirt.beetalk.activities.NotificationActivity.class)));
+        }
+        loadNotificationBadge(unreadBadge);
 
         // Setup horizontal user list
         usersAdapter = new ExploreUsersAdapter(exploreUsers);
@@ -103,7 +117,7 @@ public class ExploreFragment extends Fragment {
             android.content.Intent intent = new android.content.Intent(requireContext(),
                     com.beeflirt.beetalk.activities.GalleryDetailActivity.class);
             intent.putExtra("post_id", post.getId());
-            startActivity(intent);
+            startActivityForResult(intent, REQUEST_GALLERY_DETAIL);
         });
         GridLayoutManager gridLayoutManager = new GridLayoutManager(requireContext(), 2);
         rvGalleryFeed.setLayoutManager(gridLayoutManager);
@@ -152,7 +166,10 @@ public class ExploreFragment extends Fragment {
                     }
                 });
 
-        // Initial load
+        // Initial load waits for both requests before revealing empty states.
+        isInitialUsersLoading = true;
+        isInitialFeedLoading = true;
+        layoutLoading.setVisibility(View.VISIBLE);
         loadNearbyUsers(false);
         loadGalleryFeed(false);
 
@@ -170,6 +187,7 @@ public class ExploreFragment extends Fragment {
         hasMoreFeed = true;
         loadedUserIds.clear();
         loadedPostIds.clear();
+        swipeRefreshLayout.setRefreshing(true);
 
         exploreUsers.clear();
         usersAdapter.notifyDataSetChanged();
@@ -184,6 +202,9 @@ public class ExploreFragment extends Fragment {
     private void loadNearbyUsers(boolean append) {
         if (isLoadingUsers) return;
         isLoadingUsers = true;
+        if (!append) {
+            isInitialUsersLoading = true;
+        }
 
         apiService.getNearbyUsers(USERS_PAGE_SIZE, exploreUsersOffset)
                 .enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
@@ -192,6 +213,10 @@ public class ExploreFragment extends Fragment {
                     Response<ApiResponse<Map<String, Object>>> response) {
                 if (!isAdded()) return;
                 isLoadingUsers = false;
+                if (!append) {
+                    isInitialUsersLoading = false;
+                    checkInitialLoadingDone();
+                }
 
                 if (response.isSuccessful() && response.body() != null && response.body().isStatus()) {
                     Map<String, Object> data = response.body().getData();
@@ -230,6 +255,8 @@ public class ExploreFragment extends Fragment {
                 isLoadingUsers = false;
                 Log.e(TAG, "Failed to load nearby users: " + t.getMessage());
                 if (!append) {
+                    isInitialUsersLoading = false;
+                    checkInitialLoadingDone();
                     Toast.makeText(requireContext(), "Connection error", Toast.LENGTH_SHORT).show();
                 }
             }
@@ -239,6 +266,9 @@ public class ExploreFragment extends Fragment {
     private void loadGalleryFeed(boolean append) {
         if (isLoadingFeed) return;
         isLoadingFeed = true;
+        if (!append) {
+            isInitialFeedLoading = true;
+        }
 
         if (append) {
             progressLoadMore.setVisibility(View.VISIBLE);
@@ -253,6 +283,10 @@ public class ExploreFragment extends Fragment {
                 isLoadingFeed = false;
                 swipeRefreshLayout.setRefreshing(false);
                 progressLoadMore.setVisibility(View.GONE);
+                if (!append) {
+                    isInitialFeedLoading = false;
+                    checkInitialLoadingDone();
+                }
 
                 if (response.isSuccessful() && response.body() != null && response.body().isStatus()) {
                     Map<String, Object> data = response.body().getData();
@@ -307,6 +341,10 @@ public class ExploreFragment extends Fragment {
                 isLoadingFeed = false;
                 swipeRefreshLayout.setRefreshing(false);
                 progressLoadMore.setVisibility(View.GONE);
+                if (!append) {
+                    isInitialFeedLoading = false;
+                    checkInitialLoadingDone();
+                }
                 Log.e(TAG, "Failed to load feed: " + t.getMessage());
                 if (!append) {
                     Toast.makeText(requireContext(), "Connection error", Toast.LENGTH_SHORT).show();
@@ -315,9 +353,52 @@ public class ExploreFragment extends Fragment {
         });
     }
 
+    private void checkInitialLoadingDone() {
+        if (!isInitialUsersLoading && !isInitialFeedLoading && layoutLoading != null) {
+            layoutLoading.setVisibility(View.GONE);
+        }
+    }
+
     @Override
     public void onResume() {
         super.onResume();
+        hasResumedOnce = true;
+        loadNotificationBadge(getView() != null ? getView().findViewById(R.id.badge_unread) : null);
+    }
+
+    private void loadNotificationBadge(View badge) {
+        if (badge == null || apiService == null) return;
+        apiService.getNotifications(1, 0).enqueue(new retrofit2.Callback<ApiResponse<com.beeflirt.beetalk.models.NotificationListResponse>>() {
+            @Override
+            public void onResponse(retrofit2.Call<ApiResponse<com.beeflirt.beetalk.models.NotificationListResponse>> call,
+                                   retrofit2.Response<ApiResponse<com.beeflirt.beetalk.models.NotificationListResponse>> response) {
+                if (!isAdded() || response.body() == null || !response.body().isStatus()) return;
+                com.beeflirt.beetalk.models.NotificationListResponse data = response.body().getData();
+                if (data != null) badge.setVisibility(data.getUnreadCount() > 0 ? View.VISIBLE : View.GONE);
+            }
+
+            @Override
+            public void onFailure(retrofit2.Call<ApiResponse<com.beeflirt.beetalk.models.NotificationListResponse>> call, Throwable t) {
+                Log.w(TAG, "Could not load notification badge", t);
+            }
+        });
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, @Nullable android.content.Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_GALLERY_DETAIL || resultCode != android.app.Activity.RESULT_OK || data == null) return;
+
+        int postId = data.getIntExtra("post_id", -1);
+        for (int i = 0; i < feedPosts.size(); i++) {
+            GalleryPost post = feedPosts.get(i);
+            if (post.getId() == postId) {
+                post.setIsLiked(data.getIntExtra("is_liked", 0));
+                post.setLikeCount(data.getIntExtra("like_count", post.getLikeCount()));
+                feedAdapter.notifyItemChanged(i);
+                break;
+            }
+        }
     }
 
     private void showProfileDialog(ExploreUser user) {

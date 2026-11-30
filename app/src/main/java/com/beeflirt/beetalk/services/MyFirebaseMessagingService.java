@@ -46,6 +46,7 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
     private static final int NOTIF_ID_MESSAGE = 1002;
     private static final int NOTIF_ID_SUPER   = 1003;
     private static final int NOTIF_ID_DEFAULT = 1000;
+    private static final int NOTIF_ID_GALLERY = 2000;
 
     // Brand color
     private static final int BRAND_COLOR = 0xFFF2BA3D;
@@ -64,7 +65,7 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
 
         String type    = remoteMessage.getData().get("type");
         String matchId = remoteMessage.getData().get("match_id");
-        String action  = remoteMessage.getData().get("action");
+        String postId  = remoteMessage.getData().get("post_id");
 
         String title = null;
         String body  = null;
@@ -91,7 +92,7 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
 
         if (title != null && body != null) {
             createNotificationChannels();
-            showNotification(title, body, type, matchId);
+            showNotification(title, body, type, matchId, postId);
         }
     }
 
@@ -123,7 +124,7 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         });
     }
 
-    private void showNotification(String title, String body, String type, String matchId) {
+    private void showNotification(String title, String body, String type, String matchId, String postId) {
         Intent intent;
         int notificationId;
         String channelId;
@@ -145,6 +146,13 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
             intent = new Intent(this, MainActivity.class);
             intent.putExtra("open_tab", "swipe");
             notificationId = NOTIF_ID_SUPER;
+            channelId = CHANNEL_SOCIAL;
+        } else if ("gallery_like".equals(type) || "gallery_comment".equals(type)) {
+            intent = new Intent(this, com.beeflirt.beetalk.activities.GalleryDetailActivity.class);
+            if (postId != null) {
+                try { intent.putExtra("post_id", Integer.parseInt(postId)); } catch (NumberFormatException ignored) {}
+            }
+            notificationId = NOTIF_ID_GALLERY + (postId != null ? postId.hashCode() : 0);
             channelId = CHANNEL_SOCIAL;
         } else {
             intent = new Intent(this, MainActivity.class);
@@ -170,6 +178,12 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
                 break;
             case "super_like":
                 builder = buildSuperLikeNotification(channelId, title, body, pendingIntent);
+                break;
+            case "gallery_like":
+            case "gallery_comment":
+                builder = buildDefaultNotification(channelId, title, body, pendingIntent)
+                        .setSmallIcon(R.drawable.ic_gallery)
+                        .setCategory(NotificationCompat.CATEGORY_SOCIAL);
                 break;
             default:
                 builder = buildDefaultNotification(channelId, title, body, pendingIntent);

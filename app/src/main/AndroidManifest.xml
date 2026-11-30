@@ -52,10 +52,12 @@
         </activity>
         <activity
             android:name=".activities.LoginActivity"
-            android:exported="false" /> <!-- Register Activity -->
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" /> <!-- Register Activity -->
         <activity
             android:name=".activities.RegisterActivity"
-            android:exported="false" /> <!-- Verify OTP Activity -->
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" /> <!-- Verify OTP Activity -->
         <activity
             android:name=".activities.VerifyOtpActivity"
             android:exported="false" /> <!-- Forgot Password Activity -->
@@ -74,6 +76,10 @@
         <activity
             android:name=".activities.PolicyViewerActivity"
             android:label="Policy Viewer" />
+        <activity
+            android:name=".activities.NotificationActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
         <activity
             android:name=".activities.GalleryDetailActivity"
             android:exported="false"

@@ -38,15 +38,44 @@
 
         <ImageView
             android:id="@+id/setPreferences"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_alignParentEnd="true"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_toStartOf="@id/btn_notifications"
             android:layout_centerVertical="true"
+            android:layout_marginEnd="12dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
             android:focusable="true"
             android:src="@drawable/baseline_tune_24"
             app:tint="@color/text_secondary" />
+
+        <FrameLayout
+            android:id="@+id/btn_notifications"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_notifications_bell"
+                app:tint="@color/text_secondary" />
+
+            <View
+                android:id="@+id/badge_unread"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="5dp"
+                android:layout_marginEnd="5dp"
+                android:background="@drawable/bg_notification_unread_dot"
+                android:visibility="gone" />
+        </FrameLayout>
 
     </RelativeLayout>
 
@@ -73,7 +102,9 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@id/banner_container">
+        android:layout_below="@id/banner_container"
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
         <!-- CardStackView - fills entire remaining space -->
         <com.yuyakaido.android.cardstackview.CardStackView
@@ -89,9 +120,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingBottom="20dp"
+            android:paddingBottom="14dp"
             android:paddingTop="16dp">
 
             <!-- Super Like Quota -->
@@ -148,9 +181,14 @@
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:paddingBottom="16dp"
+                android:paddingEnd="18dp"
+                android:paddingStart="18dp"
+                android:paddingTop="12dp">
 
                 <!-- Pass (X) -->
                 <com.google.android.material.floatingactionbutton.FloatingActionButton

@@ -5,6 +5,8 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/white"
+    android:forceDarkAllowed="false"
     tools:context=".activities.LanguageActivity">
 
     <LinearLayout
@@ -22,7 +24,7 @@
         <ImageView
             android:layout_width="match_parent"
             android:layout_height="200dp"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="70dp"
             android:adjustViewBounds="true"
             android:contentDescription="@null"
             android:src="@drawable/ic_choose_character" />
@@ -43,7 +45,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="20dp"
             android:fontFamily="@font/harabara"
             android:text="@string/language_title"
             android:textColor="@color/black"
@@ -56,6 +58,7 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="16dp"
             android:background="@color/white"
+            app:cardBackgroundColor="@color/white"
             app:cardCornerRadius="20dp"
             app:cardElevation="4dp">
 
@@ -91,31 +94,54 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="30dp"
             android:text="@string/privacy_policy"
-            android:textStyle="bold" />
+            android:textColor="@color/black"
+            android:textStyle="bold"
+            android:textSize="17sp"/>
 
     </LinearLayout>
 
     <androidx.cardview.widget.CardView
         android:id="@+id/btnNext"
-        android:layout_width="60dp"
+        android:layout_width="wrap_content"
         android:layout_height="60dp"
         android:backgroundTint="@color/colorPrimary"
-        app:cardCornerRadius="10dp"
+        app:cardBackgroundColor="@color/colorPrimary"
+        app:cardCornerRadius="30dp"
         app:cardElevation="4dp"
         app:layout_constraintBottom_toTopOf="@+id/bannerAds"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/linearLayout">
 
-        <ImageView
-            android:layout_width="41dp"
-            android:layout_height="35dp"
-            android:layout_gravity="center"
-            android:contentDescription="@string/next_btn"
-            android:src="@drawable/ic_arrow"
-            app:tint="@color/white" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp"
+            android:paddingStart="40dp"
+            android:paddingEnd="40dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="NEXT"
+                android:layout_gravity="center_vertical"
+                android:layout_marginRight="5sp"
+                android:textStyle="bold"
+                android:textColor="@color/white"
+                android:textSize="20dp"/>
+
+            <ImageView
+                android:layout_width="25dp"
+                android:layout_height="25dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_arrow"
+                app:tint="@color/white" />
+
+        </LinearLayout>
 
     </androidx.cardview.widget.CardView>
 

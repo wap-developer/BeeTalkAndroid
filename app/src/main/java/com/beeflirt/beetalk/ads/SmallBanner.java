@@ -19,11 +19,13 @@ import com.applovin.mediation.MaxError;
 import com.applovin.mediation.ads.MaxAdView;
 import com.beeflirt.beetalk.R;
 import com.beeflirt.beetalk.adsconfig.SettingAds;
-import com.google.android.gms.ads.AdListener;
-import com.google.android.gms.ads.AdRequest;
-import com.google.android.gms.ads.AdSize;
-import com.google.android.gms.ads.AdView;
-import com.google.android.gms.ads.LoadAdError;
+import com.google.android.libraries.ads.mobile.sdk.banner.AdSize;
+import com.google.android.libraries.ads.mobile.sdk.banner.AdView;
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd;
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdEventCallback;
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest;
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback;
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError;
 
 public class SmallBanner {
 
@@ -33,7 +35,7 @@ public class SmallBanner {
     public static AdView adViewAdmob;
 
 
-    public static void ApplovinMax(Activity activity, RelativeLayout layAds, String idBanner) {
+    public static void ApplovinMax(Activity activity, RelativeLayout layAds, String idBanner, String placement) {
         Log.d(TAG, "Loading AppLovin banner...");
 
         adViewMax = new MaxAdView(idBanner, activity);
@@ -79,7 +81,9 @@ public class SmallBanner {
                 // Retry setelah 5 detik jika view masih aktif dan belum diganti
                 new Handler(Looper.getMainLooper()).postDelayed(() -> {
                     if (!activity.isFinishing() && !activity.isDestroyed() && currentAdView != null && currentAdView == adViewMax) {
-                        currentAdView.loadAd();
+                        if (SettingAds.isPlacementEnabled(placement, SettingAds.NETWORK_APPLOVIN)) {
+                            currentAdView.loadAd();
+                        }
                     }
                 }, 5000);
             }
@@ -93,10 +97,12 @@ public class SmallBanner {
         // Set background color for banners to be fully functional
         adViewMax.setBackgroundColor(android.graphics.Color.TRANSPARENT);
 
-        // PENTING: Attach ke layout SEBELUM loadAd() agar AppLovin bisa render
+        // Attach the MAX view at same centered size as banner container.
         int width = ViewGroup.LayoutParams.MATCH_PARENT;
         int heightPx = activity.getResources().getDimensionPixelSize(R.dimen.banner_height);
-        adViewMax.setLayoutParams(new FrameLayout.LayoutParams(width, heightPx));
+        RelativeLayout.LayoutParams layoutParams = new RelativeLayout.LayoutParams(width, heightPx);
+        layoutParams.addRule(RelativeLayout.CENTER_IN_PARENT);
+        adViewMax.setLayoutParams(layoutParams);
         adViewMax.setVisibility(android.view.View.GONE); // sembunyikan dulu
         if (layAds != null) {
             layAds.setVisibility(android.view.View.VISIBLE);
@@ -115,41 +121,36 @@ public class SmallBanner {
 
         adViewAdmob = new AdView(activity);
         final AdView currentAdView = adViewAdmob;
-
-        // Urutan wajib: setAdUnitId → setAdSize → addView → setListener → loadAd
-        adViewAdmob.setAdUnitId(idBanner);
         AdSize adSize = getAdSize(activity);
-        adViewAdmob.setAdSize(adSize);
-
-        if (layAds != null) {
-            layAds.setVisibility(android.view.View.VISIBLE);
-            layAds.removeAllViews();
-            layAds.addView(adViewAdmob);
-        }
-
-        adViewAdmob.setAdListener(new AdListener() {
+        BannerAdRequest adRequest = new BannerAdRequest.Builder(idBanner, adSize).build();
+        final AdLoadCallback<BannerAd> callback = new AdLoadCallback<BannerAd>() {
             @Override
-            public void onAdLoaded() {
+            public void onAdLoaded(@NonNull BannerAd ad) {
                 Log.d(TAG, "AdMob banner loaded successfully");
                 isAdMobLoaded = true;
+                ad.setAdEventCallback(new BannerAdEventCallback() {});
             }
 
             @Override
             public void onAdFailedToLoad(@NonNull LoadAdError error) {
                 Log.e(TAG, "AdMob banner failed: " + error.getMessage());
                 isAdMobLoaded = false;
-                // Retry setelah 3 detik jika view masih aktif dan belum diganti
                 new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                    if (!activity.isFinishing() && !activity.isDestroyed() && currentAdView != null && currentAdView == adViewAdmob) {
-                        AdRequest retryRequest = new AdRequest.Builder().build();
-                        currentAdView.loadAd(retryRequest);
+                    if (!activity.isFinishing() && !activity.isDestroyed() && currentAdView == adViewAdmob) {
+                        currentAdView.loadAd(adRequest, this);
                     }
                 }, 3000);
             }
-        });
+        };
 
-        AdRequest adRequest = new AdRequest.Builder().build();
-        adViewAdmob.loadAd(adRequest);
+        if (layAds != null) {
+            layAds.setVisibility(android.view.View.VISIBLE);
+            layAds.removeAllViews();
+            layAds.addView(adViewAdmob, new RelativeLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, adSize.getHeightInPixels(activity)));
+        }
+
+        adViewAdmob.loadAd(adRequest, callback);
     }
 
     /**
@@ -158,7 +159,7 @@ public class SmallBanner {
      * SELECT_MAIN_ADS = "APPLOVIN_ADMOB"
      */
     public static void ApplovinMaxWithAdmobBackup(Activity activity, RelativeLayout layAds,
-                                                   String idApplovin, String idAdmobBackup) {
+                                                   String idApplovin, String idAdmobBackup, String placement) {
         Log.d(TAG, "Loading AppLovin (primary) | AdMob (backup)...");
 
         adViewMax = new MaxAdView(idApplovin, activity);
@@ -189,7 +190,8 @@ public class SmallBanner {
                     adViewMax = null;
                 }
                 // Fallback ke AdMob (satu kali, tanpa rekursif)
-                if (!activity.isFinishing() && !activity.isDestroyed()) {
+                if (!activity.isFinishing() && !activity.isDestroyed()
+                        && SettingAds.isPlacementEnabled(placement, SettingAds.NETWORK_ADMOB)) {
                     Admob(activity, layAds, idAdmobBackup);
                 }
             }
@@ -204,7 +206,9 @@ public class SmallBanner {
 
         int width = ViewGroup.LayoutParams.MATCH_PARENT;
         int heightPx = activity.getResources().getDimensionPixelSize(R.dimen.banner_height);
-        adViewMax.setLayoutParams(new FrameLayout.LayoutParams(width, heightPx));
+        RelativeLayout.LayoutParams layoutParams = new RelativeLayout.LayoutParams(width, heightPx);
+        layoutParams.addRule(RelativeLayout.CENTER_IN_PARENT);
+        adViewMax.setLayoutParams(layoutParams);
         adViewMax.setVisibility(android.view.View.GONE);
         if (layAds != null) {
             layAds.removeAllViews();
@@ -220,7 +224,7 @@ public class SmallBanner {
      * SELECT_MAIN_ADS = "ADMOB_APPLOVIN"
      */
     public static void AdmobWithApplovinBackup(Activity activity, RelativeLayout layAds,
-                                                String idAdmob, String idApplovinBackup) {
+                                                String idAdmob, String idApplovinBackup, String placement) {
         if (idAdmob == null || idAdmob.trim().isEmpty()) {
             idAdmob = SettingAds.ADMOB_BANNER;
         }
@@ -229,42 +233,36 @@ public class SmallBanner {
 
         adViewAdmob = new AdView(activity);
         final AdView currentAdView = adViewAdmob;
-        adViewAdmob.setAdUnitId(idAdmob);
         AdSize adSize = getAdSize(activity);
-        adViewAdmob.setAdSize(adSize);
-
-        if (layAds != null) {
-            layAds.setVisibility(android.view.View.VISIBLE);
-            layAds.removeAllViews();
-            layAds.addView(adViewAdmob);
-        }
-
-        adViewAdmob.setAdListener(new AdListener() {
+        BannerAdRequest adRequest = new BannerAdRequest.Builder(idAdmob, adSize).build();
+        final AdLoadCallback<BannerAd> callback = new AdLoadCallback<BannerAd>() {
             @Override
-            public void onAdLoaded() {
+            public void onAdLoaded(@NonNull BannerAd ad) {
                 Log.d(TAG, "AdMob (primary) loaded ✓");
                 isAdMobLoaded = true;
+                ad.setAdEventCallback(new BannerAdEventCallback() {});
             }
 
             @Override
             public void onAdFailedToLoad(@NonNull LoadAdError error) {
                 Log.w(TAG, "AdMob (primary) gagal → fallback ke AppLovin. Error: " + error.getMessage());
                 isAdMobLoaded = false;
-                if (currentAdView != null) {
-                    currentAdView.destroy();
-                }
-                if (adViewAdmob == currentAdView) {
-                    adViewAdmob = null;
-                }
-                // Fallback ke AppLovin (satu kali, tanpa rekursif)
-                if (!activity.isFinishing() && !activity.isDestroyed()) {
-                    ApplovinMax(activity, layAds, idApplovinBackup);
+                currentAdView.destroy();
+                if (adViewAdmob == currentAdView) adViewAdmob = null;
+                if (!activity.isFinishing() && !activity.isDestroyed()
+                        && SettingAds.isPlacementEnabled(placement, SettingAds.NETWORK_APPLOVIN)) {
+                    ApplovinMax(activity, layAds, idApplovinBackup, placement);
                 }
             }
-        });
+        };
 
-        AdRequest adRequest = new AdRequest.Builder().build();
-        adViewAdmob.loadAd(adRequest);
+        if (layAds != null) {
+            layAds.setVisibility(android.view.View.VISIBLE);
+            layAds.removeAllViews();
+            layAds.addView(adViewAdmob, new RelativeLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, adSize.getHeightInPixels(activity)));
+        }
+        adViewAdmob.loadAd(adRequest, callback);
     }
 
     // Method ini tidak lagi digunakan karena adViewMax sudah di-attach sebelum loadAd()

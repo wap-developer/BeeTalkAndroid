@@ -43,10 +43,12 @@ public class LoginActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        // Apply EdgeToEdge insets
+        // Apply EdgeToEdge insets with keyboard (IME) awareness
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             androidx.core.graphics.Insets systemBars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, 0, systemBars.right, systemBars.bottom);
+            androidx.core.graphics.Insets ime = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime());
+            int bottomPadding = Math.max(systemBars.bottom, ime.bottom);
+            v.setPadding(systemBars.left, 0, systemBars.right, bottomPadding);
             
             // Berikan margin top pada tombol back agar tidak tertutup status bar
             View btnBack = findViewById(R.id.btn_back);
@@ -88,46 +90,6 @@ public class LoginActivity extends BaseActivity {
         if (btnBack != null) {
             btnBack.setOnClickListener(v -> finish());
         }
-
-        // Apply entrance animations
-        setupAnimations();
-    }
-
-    private void setupAnimations() {
-        // Logo/Title animation
-        TextView tvTitle = findViewById(R.id.tv_title);
-        if (tvTitle != null) {
-            AnimationHelper.scaleIn(tvTitle, 0);
-        }
-
-        // Email field animation
-        AnimationHelper.slideUpFadeIn(etEmail, 100);
-
-        // Password field animation
-        AnimationHelper.slideUpFadeIn(etPassword, 200);
-
-        // Forgot password animation
-        TextView tvForgotPassword = findViewById(R.id.tv_forgot_password);
-        if (tvForgotPassword != null) {
-            AnimationHelper.slideUpFadeIn(tvForgotPassword, 300);
-        }
-
-        // Login button animation
-        AnimationHelper.slideUpFadeIn(btnLogin, 400);
-
-        // Register text animation
-        AnimationHelper.slideUpFadeIn(tvRegister, 500);
-
-        // Add button press effect
-        btnLogin.setOnTouchListener((v, event) -> {
-            if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
-                v.animate().scaleX(0.95f).scaleY(0.95f).setDuration(100).start();
-            } else if (event.getAction() == android.view.MotionEvent.ACTION_UP ||
-                    event.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
-                v.animate().scaleX(1f).scaleY(1f).setDuration(100).start();
-            }
-            return false;
-        });
     }
 
     private void attemptLogin() {
@@ -192,7 +154,7 @@ public class LoginActivity extends BaseActivity {
                         startActivity(intent);
                         finish();
 
-                        Toast.makeText(LoginActivity.this, "Login successful!", Toast.LENGTH_SHORT).show();
+                        android.util.Log.d("LoginActivity", "Login successful");
                     } else {
                         Toast.makeText(LoginActivity.this, apiResponse.getMessage(), Toast.LENGTH_SHORT).show();
                     }

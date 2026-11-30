@@ -27,8 +27,19 @@ public class AppActivity extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        applyTopInset = false;
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_app);
+
+        View header = findViewById(R.id.loginSignin);
+        if (header != null) {
+            final int origTop = header.getPaddingTop();
+            ViewCompat.setOnApplyWindowInsetsListener(header, (v, insets) -> {
+                Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                v.setPadding(v.getPaddingLeft(), origTop + bars.top, v.getPaddingRight(), v.getPaddingBottom());
+                return insets;
+            });
+        }
 
         bannerAds = findViewById(R.id.bannerAds);
         loginBtn = findViewById(R.id.loginBtn);

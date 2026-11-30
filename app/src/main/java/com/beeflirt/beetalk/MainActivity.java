@@ -56,12 +56,15 @@ public class MainActivity extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        applyBottomInset = false;
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // Check if user is logged in
+        // Check if user is logged in and has a valid token
         prefManager = SharedPrefManager.getInstance(this);
-        if (!prefManager.isLoggedIn()) {
+        String savedToken = prefManager.getToken();
+        if (!prefManager.isLoggedIn() || savedToken == null || savedToken.isEmpty()) {
+            prefManager.clearSession();
             navigateToLogin();
             return;
         }
@@ -225,6 +228,7 @@ public class MainActivity extends BaseActivity {
 
     private void loadFragment(Fragment fragment) {
         FragmentTransaction transaction = fragmentManager.beginTransaction();
+        transaction.setCustomAnimations(R.anim.fade_in, R.anim.fade_out);
         transaction.replace(R.id.fragment_container, fragment);
         transaction.commit();
     }
@@ -288,6 +292,7 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        com.beeflirt.beetalk.utils.AppUpdateHelper.resumeUpdateCheck(this);
         // Re-check email verification status saat kembali dari EditProfile
         checkUserStatus();
     }
@@ -299,5 +304,11 @@ public class MainActivity extends BaseActivity {
         } else {
             super.onBackPressed();
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        com.beeflirt.beetalk.utils.AppUpdateHelper.unregisterListener();
+        super.onDestroy();
     }
 }

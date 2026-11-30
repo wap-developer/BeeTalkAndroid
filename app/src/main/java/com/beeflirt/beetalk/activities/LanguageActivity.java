@@ -31,8 +31,6 @@ public class LanguageActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_language);
 
-        Ads.LoadGDPR(this);
-
         languageBtn = findViewById(R.id.languageBtn);
         updateLanguageButtonText();
         
@@ -47,10 +45,6 @@ public class LanguageActivity extends BaseActivity {
         privacyPolicy.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-//                Intent i = new Intent(LanguageActivity.this, WebViewActivity.class);
-//                i.putExtra("url", "https://beetalk.rextdev.cyou/privacy.html");
-//                i.putExtra("title", "Privacy Policy");
-//                startActivity(i);
                 Intent intent = new Intent(LanguageActivity.this, PolicyViewerActivity.class);
                 intent.putExtra(PolicyViewerActivity.EXTRA_POLICY_TYPE, PolicyViewerActivity.POLICY_TYPE_PRIVACY);
                 startActivity(intent);
@@ -58,7 +52,14 @@ public class LanguageActivity extends BaseActivity {
         });
 
         RelativeLayout bannerAds = findViewById(R.id.bannerAds);
-        Ads.ShowBanner(LanguageActivity.this, bannerAds, com.beeflirt.beetalk.adsconfig.SettingAds.PLACEMENT_BANNER_LANGUAGE);
+        Ads.LoadGDPR(this, canRequestAds -> {
+            if (canRequestAds && !isFinishing() && !isDestroyed()) {
+                Ads.ShowBanner(LanguageActivity.this, bannerAds,
+                        com.beeflirt.beetalk.adsconfig.SettingAds.PLACEMENT_BANNER_LANGUAGE);
+            } else {
+                bannerAds.setVisibility(View.GONE);
+            }
+        });
 
         btnNext = findViewById(R.id.btnNext);
         btnNext.setOnClickListener(new View.OnClickListener() {
@@ -111,10 +112,11 @@ public class LanguageActivity extends BaseActivity {
         LocaleHelper.setLocale(this, lang);
         dialog.dismiss();
         
-        // Restart activity to apply changes
+        // Restart activity with smooth cross-fade to apply language change
         Intent intent = getIntent();
-        finish();
-        startActivity(intent);
+        super.finish();
+        super.startActivity(intent);
+        overridePendingTransition(R.anim.fade_in, R.anim.fade_out);
     }
 
 }

@@ -51,13 +51,12 @@ public class SwipeFragment extends Fragment implements CardStackListener {
     private CardStackLayoutManager layoutManager;
     private CardStackAdapter adapter;
     private List<Profile> profiles;
-    private ProgressBar progressBar;
+    private View progressBar;
     private LinearLayout tvNoProfiles;
     private View actionButtonsContainer;
     private int swipeCount = 0;
     // Local set to track swiped user IDs — prevents reappearance due to async race conditions
     private final java.util.Set<Integer> localSwipedIds = new java.util.HashSet<>();
-    private static final int SWIPES_BEFORE_AD = 5;
     private TextView tvSuperLikeQuota;
     private android.widget.Button btnWatchAdSuperLike;
     private android.widget.ImageView btnPreferences;
@@ -98,6 +97,12 @@ public class SwipeFragment extends Fragment implements CardStackListener {
         tvSuperLikeQuota = view.findViewById(R.id.tv_super_like_quota);
         btnWatchAdSuperLike = view.findViewById(R.id.btn_watch_ad_superlike);
         btnPreferences = view.findViewById(R.id.setPreferences);
+        View btnNotifications = view.findViewById(R.id.btn_notifications);
+        View unreadBadge = view.findViewById(R.id.badge_unread);
+        if (btnNotifications != null) {
+            btnNotifications.setOnClickListener(v -> startActivity(new Intent(requireContext(), com.beeflirt.beetalk.activities.NotificationActivity.class)));
+        }
+        loadNotificationBadge(unreadBadge);
 
         // Initialize profiles list
         profiles = new ArrayList<>();
@@ -137,9 +142,6 @@ public class SwipeFragment extends Fragment implements CardStackListener {
 
         // Setup periodic ad status checker
         setupAdStatusChecker();
-
-        RelativeLayout bannerAds = view.findViewById(R.id.banner_container);
-        Ads.ShowBanner(getActivity(), bannerAds, com.beeflirt.beetalk.adsconfig.SettingAds.PLACEMENT_BANNER_SWIPE);
 
         // Setup btn_preferences click logic
         btnPreferences.setOnClickListener(v -> {
@@ -324,7 +326,7 @@ public class SwipeFragment extends Fragment implements CardStackListener {
                             }
                         }
                     } else {
-                        Log.e("SwipeFragment", "API error: " + apiResponse.getMessage());
+                        Log.d("SwipeFragment", "API error: " + apiResponse.getMessage());
                         if (isFreshLoad) {
                             Toast.makeText(requireContext(), "Error: " + apiResponse.getMessage(),
                                     Toast.LENGTH_LONG).show();
@@ -620,7 +622,7 @@ public class SwipeFragment extends Fragment implements CardStackListener {
 
         // Increment swipe count and show interstitial ad
         swipeCount++;
-        if (swipeCount >= SWIPES_BEFORE_AD) {
+        if (swipeCount >= com.beeflirt.beetalk.adsconfig.SettingAds.SWIPES_BEFORE_INTERSTITIAL) {
             Ads.ShowInterstitialAds(getActivity(), com.beeflirt.beetalk.adsconfig.SettingAds.PLACEMENT_INTERSTITIAL_SWIPE);
             swipeCount = 0; // Reset counter after showing ad
         }
@@ -699,6 +701,24 @@ public class SwipeFragment extends Fragment implements CardStackListener {
                 }
             }
         }
+    }
+
+    private void loadNotificationBadge(View badge) {
+        if (badge == null || apiService == null) return;
+        apiService.getNotifications(1, 0).enqueue(new Callback<ApiResponse<com.beeflirt.beetalk.models.NotificationListResponse>>() {
+            @Override
+            public void onResponse(Call<ApiResponse<com.beeflirt.beetalk.models.NotificationListResponse>> call,
+                                   Response<ApiResponse<com.beeflirt.beetalk.models.NotificationListResponse>> response) {
+                if (!isAdded() || response.body() == null || !response.body().isStatus()) return;
+                com.beeflirt.beetalk.models.NotificationListResponse data = response.body().getData();
+                if (data != null) badge.setVisibility(data.getUnreadCount() > 0 ? View.VISIBLE : View.GONE);
+            }
+
+            @Override
+            public void onFailure(Call<ApiResponse<com.beeflirt.beetalk.models.NotificationListResponse>> call, Throwable t) {
+                Log.w("SwipeFragment", "Could not load notification badge", t);
+            }
+        });
     }
 
     /**
@@ -905,6 +925,7 @@ public class SwipeFragment extends Fragment implements CardStackListener {
     @Override
     public void onResume() {
         super.onResume();
+        loadNotificationBadge(getView() != null ? getView().findViewById(R.id.badge_unread) : null);
         // Start periodic ad status check
         if (adStatusHandler != null && adStatusChecker != null) {
             adStatusHandler.post(adStatusChecker);
@@ -1003,6 +1024,12 @@ public class SwipeFragment extends Fragment implements CardStackListener {
 
         // Keep Swiping -> close dialog
         btnKeepSwiping.setOnClickListener(v -> dialog.dismiss());
+
+        dialog.setOnDismissListener(d -> {
+            if (getActivity() != null && !getActivity().isFinishing()) {
+                com.beeflirt.beetalk.utils.ReviewHelper.tryShowReview(getActivity());
+            }
+        });
 
         dialog.setCancelable(true);
         dialog.show();

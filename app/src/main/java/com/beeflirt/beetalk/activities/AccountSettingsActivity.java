@@ -84,7 +84,13 @@ public class AccountSettingsActivity extends BaseActivity {
             etNewPassword.requestFocus();
             return;
         }
-        
+
+        if (newPassword.equals(currentPassword)) {
+            etNewPassword.setError(getString(R.string.error_password_same_as_old));
+            etNewPassword.requestFocus();
+            return;
+        }
+
         if (!newPassword.equals(confirmPassword)) {
             etConfirmPassword.setError("Passwords do not match");
             etConfirmPassword.requestFocus();
@@ -121,10 +127,27 @@ public class AccountSettingsActivity extends BaseActivity {
                         
                         finish();
                     } else {
-                        Toast.makeText(AccountSettingsActivity.this, apiResponse.getMessage(), Toast.LENGTH_SHORT).show();
+                        String msg = apiResponse.getMessage();
+                        etNewPassword.setError(msg);
+                        etNewPassword.requestFocus();
+                        Toast.makeText(AccountSettingsActivity.this, msg, Toast.LENGTH_SHORT).show();
                     }
                 } else {
-                    Toast.makeText(AccountSettingsActivity.this, "Failed to change password", Toast.LENGTH_SHORT).show();
+                    String errorMsg = "Failed to change password";
+                    try {
+                        if (response.errorBody() != null) {
+                            String errorJson = response.errorBody().string();
+                            com.google.gson.Gson gson = new com.google.gson.Gson();
+                            ApiResponse<Object> errResponse = gson.fromJson(errorJson,
+                                    new com.google.gson.reflect.TypeToken<ApiResponse<Object>>() {}.getType());
+                            if (errResponse != null && errResponse.getMessage() != null && !errResponse.getMessage().trim().isEmpty()) {
+                                errorMsg = errResponse.getMessage();
+                            }
+                        }
+                    } catch (Exception ignored) {}
+                    etNewPassword.setError(errorMsg);
+                    etNewPassword.requestFocus();
+                    Toast.makeText(AccountSettingsActivity.this, errorMsg, Toast.LENGTH_SHORT).show();
                 }
             }
             

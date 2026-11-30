@@ -34,14 +34,17 @@ public class Ads {
     }
 
     public static void LoadGDPR(Activity activity) {
-        // GDPR flow tetap pakai logic existing — kalau ada AdMob enabled di placement manapun,
-        // run UMP. Kalau cuma AppLovin, skip.
+        LoadGDPR(activity, null);
+    }
+
+    public static void LoadGDPR(Activity activity, GDPR.ConsentCallback callback) {
+        // GDPR flow: run UMP when AdMob is enabled on any placement.
         boolean anyAdmob = false;
         for (SettingAds.PlacementConfig p : SettingAds.PLACEMENTS.values()) {
             if (p.admobEnabled) { anyAdmob = true; break; }
         }
         String mode = anyAdmob ? "ADMOB_APPLOVIN" : "APPLOVIN";
-        GDPR.loadGdpr(activity, mode, CHILD_DIRECT_GDPR);
+        GDPR.loadGdpr(activity, mode, CHILD_DIRECT_GDPR, callback);
     }
 
     /**
@@ -68,14 +71,14 @@ public class Ads {
             // Waterfall: try priority first, fallback the other
             if ("admob".equals(SettingAds.WATERFALL_PRIORITY)) {
                 Log.d(TAG, "ShowBanner[" + placement + "]: AdMob → fallback AppLovin");
-                SmallBanner.AdmobWithApplovinBackup(activity, layAds, SettingAds.ADMOB_BANNER, SettingAds.APPLOVIN_BANNER);
+                SmallBanner.AdmobWithApplovinBackup(activity, layAds, SettingAds.ADMOB_BANNER, SettingAds.APPLOVIN_BANNER, placement);
             } else {
                 Log.d(TAG, "ShowBanner[" + placement + "]: AppLovin → fallback AdMob");
-                SmallBanner.ApplovinMaxWithAdmobBackup(activity, layAds, SettingAds.APPLOVIN_BANNER, SettingAds.ADMOB_BANNER);
+                SmallBanner.ApplovinMaxWithAdmobBackup(activity, layAds, SettingAds.APPLOVIN_BANNER, SettingAds.ADMOB_BANNER, placement);
             }
         } else if (applovinOn) {
             Log.d(TAG, "ShowBanner[" + placement + "]: AppLovin only");
-            SmallBanner.ApplovinMax(activity, layAds, SettingAds.APPLOVIN_BANNER);
+            SmallBanner.ApplovinMax(activity, layAds, SettingAds.APPLOVIN_BANNER, placement);
         } else {
             Log.d(TAG, "ShowBanner[" + placement + "]: AdMob only");
             SmallBanner.Admob(activity, layAds, SettingAds.ADMOB_BANNER);

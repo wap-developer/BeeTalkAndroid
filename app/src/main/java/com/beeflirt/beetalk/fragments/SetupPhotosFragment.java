@@ -1,9 +1,8 @@
 package com.beeflirt.beetalk.fragments;
 
-import android.Manifest;
 import android.content.Intent;
+
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -57,8 +56,11 @@ public class SetupPhotosFragment extends Fragment {
     private AvatarAdapter avatarAdapter;
     private LoadingDialog loadingDialog;
 
-    private boolean hasPhoto = false; // Track apakah user sudah pilih foto/avatar
-    private int selectedAvatarResId = -1; // Track avatar yang dipilih
+    private boolean hasPhoto = false;
+    private boolean uploadInProgress = false;
+    private int selectedAvatarResId = -1;
+    private Uri uploadedPhotoUri;
+    private String uploadedPhotoUrl;
 
     private ActivityResultLauncher<Intent> imagePickerLauncher;
     private ActivityResultLauncher<String> permissionLauncher;
@@ -132,6 +134,7 @@ public class SetupPhotosFragment extends Fragment {
 
     private void setupAvatarGrid() {
         avatarAdapter = new AvatarAdapter(AVATAR_RES_IDS, (resId, position) -> {
+            if (uploadInProgress) return;
             selectedAvatarResId = resId;
             ivProfilePhoto.setImageResource(resId);
 
@@ -145,10 +148,9 @@ public class SetupPhotosFragment extends Fragment {
                             .start())
                     .start();
 
-            setHasPhoto(true);
-
-            // Upload avatar as profile photo
-            uploadAvatarAsPhoto(resId);
+            if (!uploadInProgress) {
+                uploadAvatarAsPhoto(resId);
+            }
         });
 
         rvAvatars.setLayoutManager(new GridLayoutManager(requireContext(), 4));
@@ -217,7 +219,7 @@ public class SetupPhotosFragment extends Fragment {
                 isGranted -> {
                     if (isGranted) {
                         openImagePicker();
-                    } else {
+                    } else if (isAdded()) {
                         Toast.makeText(requireContext(), "Gallery permission denied", Toast.LENGTH_SHORT).show();
                     }
                 }
@@ -225,30 +227,26 @@ public class SetupPhotosFragment extends Fragment {
     }
 
     private void checkPermissionAndOpenPicker() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.READ_MEDIA_IMAGES)
-                    == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                openImagePicker();
-            } else {
-                permissionLauncher.launch(Manifest.permission.READ_MEDIA_IMAGES);
-            }
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            openImagePicker();
         } else {
-            if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.READ_EXTERNAL_STORAGE)
+            if (ContextCompat.checkSelfPermission(requireContext(), android.Manifest.permission.READ_EXTERNAL_STORAGE)
                     == android.content.pm.PackageManager.PERMISSION_GRANTED) {
                 openImagePicker();
             } else {
-                permissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE);
+                permissionLauncher.launch(android.Manifest.permission.READ_EXTERNAL_STORAGE);
             }
         }
     }
 
     private void openImagePicker() {
-        Intent intent = new Intent(Intent.ACTION_PICK);
+        Intent intent = new Intent(Intent.ACTION_PICK, android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
         intent.setType("image/*");
         imagePickerLauncher.launch(intent);
     }
 
     private void showUploadLoading(boolean show) {
+        if (loadingDialog == null || !isAdded()) return;
         if (show) {
             loadingDialog.show("Uploading...", "Setting up your profile photo");
         } else {
@@ -256,42 +254,94 @@ public class SetupPhotosFragment extends Fragment {
         }
     }
 
+    private void revertPreview() {
+        if (!isAdded()) return;
+        if (selectedAvatarResId != -1) {
+            ivProfilePhoto.setImageResource(selectedAvatarResId);
+        } else if (uploadedPhotoUri != null) {
+            Glide.with(requireContext()).load(uploadedPhotoUri).centerCrop().into(ivProfilePhoto);
+        } else if (uploadedPhotoUrl != null && !uploadedPhotoUrl.isEmpty()) {
+            Glide.with(requireContext()).load(uploadedPhotoUrl).centerCrop().into(ivProfilePhoto);
+        } else {
+            ivProfilePhoto.setImageResource(R.drawable.avatar_male_1);
+            setHasPhoto(false);
+        }
+    }
+
     /**
      * Upload foto dari gallery
      */
     private void uploadPhoto(Uri imageUri) {
-        try {
-            File photoFile = com.beeflirt.beetalk.utils.ImageUtils.compressImage(requireContext(), imageUri);
+        if (!isAdded()) return;
+        uploadInProgress = true;
+        showUploadLoading(true);
 
-            RequestBody requestFile = RequestBody.create(MediaType.parse("image/jpeg"), photoFile);
-            MultipartBody.Part body = MultipartBody.Part.createFormData("photo", photoFile.getName(), requestFile);
+        new Thread(() -> {
+            File compressedFile = null;
+            try {
+                if (!isAdded() || getContext() == null) return;
+                compressedFile = com.beeflirt.beetalk.utils.ImageUtils.compressImage(requireContext(), imageUri);
+                final File photoFile = compressedFile;
 
-            apiService.uploadPhoto(body).enqueue(new Callback<ApiResponse<java.util.Map<String, Object>>>() {
-                @Override
-                public void onResponse(Call<ApiResponse<java.util.Map<String, Object>>> call,
-                        Response<ApiResponse<java.util.Map<String, Object>>> response) {
-                    if (photoFile.exists()) photoFile.delete();
-                    showUploadLoading(false);
+                RequestBody requestFile = RequestBody.create(MediaType.parse("image/jpeg"), photoFile);
+                MultipartBody.Part body = MultipartBody.Part.createFormData("photo", photoFile.getName(), requestFile);
 
-                    if (response.isSuccessful() && response.body() != null && response.body().isStatus()) {
-                        setHasPhoto(true);
-                        Toast.makeText(requireContext(), "Photo uploaded!", Toast.LENGTH_SHORT).show();
-                    } else {
-                        Toast.makeText(requireContext(), "Failed to upload photo", Toast.LENGTH_SHORT).show();
+                apiService.uploadPhoto(body).enqueue(new Callback<ApiResponse<java.util.Map<String, Object>>>() {
+                    @Override
+                    public void onResponse(Call<ApiResponse<java.util.Map<String, Object>>> call,
+                            Response<ApiResponse<java.util.Map<String, Object>>> response) {
+                        if (photoFile.exists()) photoFile.delete();
+                        uploadInProgress = false;
+                        showUploadLoading(false);
+
+                        if (!isAdded()) return;
+
+                        if (response.isSuccessful() && response.body() != null && response.body().isStatus()) {
+                            java.util.Map<String, Object> data = response.body().getData();
+                            if (data != null && data.get("id") != null) {
+                                Object idObj = data.get("id");
+                                int photoId = (idObj instanceof Number) ? ((Number) idObj).intValue() : Integer.parseInt(idObj.toString());
+                                apiService.setPrimaryPhoto(photoId).enqueue(new Callback<ApiResponse<Object>>() {
+                                    @Override
+                                    public void onResponse(Call<ApiResponse<Object>> c, Response<ApiResponse<Object>> r) {}
+                                    @Override
+                                    public void onFailure(Call<ApiResponse<Object>> c, Throwable t) {}
+                                });
+                            }
+                            uploadedPhotoUri = imageUri;
+                            uploadedPhotoUrl = null;
+                            selectedAvatarResId = -1;
+                            setHasPhoto(true);
+                            Toast.makeText(requireContext(), "Photo uploaded!", Toast.LENGTH_SHORT).show();
+                        } else {
+                            revertPreview();
+                            Toast.makeText(requireContext(), "Failed to upload photo", Toast.LENGTH_SHORT).show();
+                        }
                     }
-                }
 
-                @Override
-                public void onFailure(Call<ApiResponse<java.util.Map<String, Object>>> call, Throwable t) {
-                    if (photoFile.exists()) photoFile.delete();
-                    showUploadLoading(false);
-                    Toast.makeText(requireContext(), "Error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                    @Override
+                    public void onFailure(Call<ApiResponse<java.util.Map<String, Object>>> call, Throwable t) {
+                        if (photoFile.exists()) photoFile.delete();
+                        uploadInProgress = false;
+                        showUploadLoading(false);
+                        if (!isAdded()) return;
+                        revertPreview();
+                        Toast.makeText(requireContext(), "Error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                });
+            } catch (Exception e) {
+                if (compressedFile != null && compressedFile.exists()) compressedFile.delete();
+                if (getActivity() != null) {
+                    getActivity().runOnUiThread(() -> {
+                        uploadInProgress = false;
+                        showUploadLoading(false);
+                        if (!isAdded()) return;
+                        revertPreview();
+                        Toast.makeText(requireContext(), "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    });
                 }
-            });
-        } catch (Exception e) {
-            showUploadLoading(false);
-            Toast.makeText(requireContext(), "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-        }
+            }
+        }).start();
     }
 
     /**
@@ -299,62 +349,99 @@ public class SetupPhotosFragment extends Fragment {
      * Convert drawable ke bitmap, simpan ke temp file, lalu upload.
      */
     private void uploadAvatarAsPhoto(int avatarResId) {
+        if (!isAdded()) return;
+        uploadInProgress = true;
         showUploadLoading(true);
 
-        try {
-            // Convert drawable to bitmap
-            android.graphics.drawable.Drawable drawable = ContextCompat.getDrawable(requireContext(), avatarResId);
-            if (drawable == null) {
-                showUploadLoading(false);
-                return;
-            }
-
-            android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(
-                    256, 256, android.graphics.Bitmap.Config.ARGB_8888);
-            android.graphics.Canvas canvas = new android.graphics.Canvas(bitmap);
-            drawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
-            drawable.draw(canvas);
-
-            // Save to temp file
-            File tempFile = File.createTempFile("avatar_", ".png", requireContext().getCacheDir());
-            java.io.FileOutputStream fos = new java.io.FileOutputStream(tempFile);
-            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, fos);
-            fos.close();
-
-            // Upload
-            RequestBody requestFile = RequestBody.create(MediaType.parse("image/png"), tempFile);
-            MultipartBody.Part body = MultipartBody.Part.createFormData("photo", tempFile.getName(), requestFile);
-
-            apiService.uploadPhoto(body).enqueue(new Callback<ApiResponse<java.util.Map<String, Object>>>() {
-                @Override
-                public void onResponse(Call<ApiResponse<java.util.Map<String, Object>>> call,
-                        Response<ApiResponse<java.util.Map<String, Object>>> response) {
-                    if (tempFile.exists()) tempFile.delete();
-                    showUploadLoading(false);
-
-                    if (response.isSuccessful() && response.body() != null && response.body().isStatus()) {
-                        setHasPhoto(true);
-                        Toast.makeText(requireContext(), "Avatar set!", Toast.LENGTH_SHORT).show();
-                    } else {
-                        Toast.makeText(requireContext(), "Failed to set avatar", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            File avatarTempFile = null;
+            try {
+                if (!isAdded() || getContext() == null) return;
+                android.graphics.drawable.Drawable drawable = ContextCompat.getDrawable(requireContext(), avatarResId);
+                if (drawable == null) {
+                    if (getActivity() != null) {
+                        getActivity().runOnUiThread(() -> {
+                            uploadInProgress = false;
+                            showUploadLoading(false);
+                        });
                     }
+                    return;
                 }
 
-                @Override
-                public void onFailure(Call<ApiResponse<java.util.Map<String, Object>>> call, Throwable t) {
-                    if (tempFile.exists()) tempFile.delete();
-                    showUploadLoading(false);
-                    Toast.makeText(requireContext(), "Error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(
+                        384, 384, android.graphics.Bitmap.Config.ARGB_8888);
+                android.graphics.Canvas canvas = new android.graphics.Canvas(bitmap);
+                drawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
+                drawable.draw(canvas);
+
+                avatarTempFile = File.createTempFile("avatar_", ".png", requireContext().getCacheDir());
+                final File tempFile = avatarTempFile;
+                java.io.FileOutputStream fos = new java.io.FileOutputStream(tempFile);
+                bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, fos);
+                fos.close();
+
+                RequestBody requestFile = RequestBody.create(MediaType.parse("image/png"), tempFile);
+                MultipartBody.Part body = MultipartBody.Part.createFormData("photo", tempFile.getName(), requestFile);
+
+                apiService.uploadPhoto(body).enqueue(new Callback<ApiResponse<java.util.Map<String, Object>>>() {
+                    @Override
+                    public void onResponse(Call<ApiResponse<java.util.Map<String, Object>>> call,
+                            Response<ApiResponse<java.util.Map<String, Object>>> response) {
+                        if (tempFile.exists()) tempFile.delete();
+                        uploadInProgress = false;
+                        showUploadLoading(false);
+
+                        if (!isAdded()) return;
+
+                        if (response.isSuccessful() && response.body() != null && response.body().isStatus()) {
+                            java.util.Map<String, Object> data = response.body().getData();
+                            if (data != null && data.get("id") != null) {
+                                Object idObj = data.get("id");
+                                int photoId = (idObj instanceof Number) ? ((Number) idObj).intValue() : Integer.parseInt(idObj.toString());
+                                apiService.setPrimaryPhoto(photoId).enqueue(new Callback<ApiResponse<Object>>() {
+                                    @Override
+                                    public void onResponse(Call<ApiResponse<Object>> c, Response<ApiResponse<Object>> r) {}
+                                    @Override
+                                    public void onFailure(Call<ApiResponse<Object>> c, Throwable t) {}
+                                });
+                            }
+                            selectedAvatarResId = avatarResId;
+                            uploadedPhotoUri = null;
+                            setHasPhoto(true);
+                            Toast.makeText(requireContext(), "Avatar set!", Toast.LENGTH_SHORT).show();
+                        } else {
+                            revertPreview();
+                            Toast.makeText(requireContext(), "Failed to set avatar", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<ApiResponse<java.util.Map<String, Object>>> call, Throwable t) {
+                        if (tempFile.exists()) tempFile.delete();
+                        uploadInProgress = false;
+                        showUploadLoading(false);
+                        if (!isAdded()) return;
+                        revertPreview();
+                        Toast.makeText(requireContext(), "Error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                });
+            } catch (Exception e) {
+                if (avatarTempFile != null && avatarTempFile.exists()) avatarTempFile.delete();
+                if (getActivity() != null) {
+                    getActivity().runOnUiThread(() -> {
+                        uploadInProgress = false;
+                        showUploadLoading(false);
+                        if (!isAdded()) return;
+                        revertPreview();
+                        Toast.makeText(requireContext(), "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    });
                 }
-            });
-        } catch (Exception e) {
-            showUploadLoading(false);
-            Toast.makeText(requireContext(), "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-        }
+            }
+        }).start();
     }
 
     /**
-     * Load foto profil yang sudah ada (jika user kembali ke step ini)
+     * Load foto profil yang sudah ada. (jika user kembali ke step ini)
      */
     private void loadExistingPhoto() {
         apiService.getProfile().enqueue(new Callback<ApiResponse<com.beeflirt.beetalk.models.Profile>>() {
@@ -369,6 +456,9 @@ public class SetupPhotosFragment extends Fragment {
 
                         if (photoUrl != null && !photoUrl.isEmpty()) {
                             String fullUrl = photoUrl.startsWith("http") ? photoUrl : Constants.IMAGE_BASE_URL + photoUrl;
+                            uploadedPhotoUrl = fullUrl;
+                            uploadedPhotoUri = null;
+                            selectedAvatarResId = -1;
                             if (isAdded()) {
                                 Glide.with(requireContext())
                                         .load(fullUrl)

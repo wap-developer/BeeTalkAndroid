@@ -226,10 +226,21 @@ public class ChatActivity extends BaseActivity {
 
     /**
      * Poll pesan baru tanpa menampilkan loading indicator.
-     * Hanya menambahkan pesan baru yang belum ada di list.
+     * Hanya mengambil pesan baru setelah ID pesan terakhir (delta polling).
      */
     private void pollNewMessages() {
-        apiService.getMessages(matchId).enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
+        int maxMessageId = 0;
+        for (Message m : messages) {
+            if (m.getId() > maxMessageId) {
+                maxMessageId = m.getId();
+            }
+        }
+
+        Call<ApiResponse<Map<String, Object>>> pollCall = maxMessageId > 0
+                ? apiService.getMessagesAfter(matchId, maxMessageId)
+                : apiService.getMessages(matchId);
+
+        pollCall.enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
             @Override
             public void onResponse(Call<ApiResponse<Map<String, Object>>> call,
                     Response<ApiResponse<Map<String, Object>>> response) {
@@ -257,9 +268,14 @@ public class ChatActivity extends BaseActivity {
 
                             // Tambahkan hanya pesan yang belum ada
                             List<Message> newOnes = new ArrayList<>();
+                            boolean hasIncomingUnread = false;
                             for (Message serverMsg : serverMessages) {
                                 if (serverMsg.getId() > 0 && !existingIds.contains(serverMsg.getId())) {
                                     newOnes.add(serverMsg);
+                                    chatRepository.cacheMessage(serverMsg);
+                                    if (serverMsg.getSenderId() != currentUserId) {
+                                        hasIncomingUnread = true;
+                                    }
                                 }
                             }
 
@@ -282,10 +298,12 @@ public class ChatActivity extends BaseActivity {
                             // Hide empty view
                             tvEmpty.setVisibility(android.view.View.GONE);
 
-                            // Mark as read
-                            markAsRead();
+                            // Mark as read only if we received a message from the other user
+                            if (hasIncomingUnread) {
+                                markAsRead();
+                            }
 
-                            Log.d(TAG, "Poll: " + (serverMessages.size() - oldSize) + " new messages");
+                            Log.d(TAG, "Poll: " + newOnes.size() + " new messages");
                         }
                     }
                 }

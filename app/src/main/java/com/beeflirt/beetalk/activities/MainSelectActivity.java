@@ -46,10 +46,6 @@ public class MainSelectActivity extends BaseActivity {
 
         rateOnclick();
         nextOnclick();
-
-        // Auto-trigger review prompt kalau user eligible
-        // (sesi >= 3 + cooldown 90 hari belum lewat). Sesuai Google Policy: tanpa toast/dialog.
-        ReviewHelper.tryShowReview(this);
     }
 
     private void rateOnclick() {
@@ -60,10 +56,13 @@ public class MainSelectActivity extends BaseActivity {
 
     private void nextOnclick() {
         next.setOnClickListener(v -> {
+            next.setEnabled(false);
+            if (bannerAds != null) {
+                bannerAds.setVisibility(View.GONE);
+            }
             Ads.ShowInterstitialAds(MainSelectActivity.this, SettingAds.PLACEMENT_INTERSTITIAL_MAIN_SELECT, () -> {
                 Intent i = new Intent(MainSelectActivity.this, AppActivity.class);
                 startActivity(i);
-                finish();
             });
         });
     }

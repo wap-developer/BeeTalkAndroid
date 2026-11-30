@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace 'com.beeflirt.beetalk'
-    compileSdk 36
+    compileSdk 37
 
     defaultConfig {
         applicationId "com.beeflirt.beetalk"
@@ -41,7 +41,7 @@ dependencies {
     implementation libs.material
     implementation libs.activity
     implementation libs.constraintlayout
-    implementation 'androidx.localbroadcastmanager:localbroadcastmanager:1.1.0'
+    implementation libs.localbroadcastmanager
     
     // Networking - Retrofit
     implementation libs.retrofit
@@ -79,8 +79,8 @@ dependencies {
     // Lottie for animations
     implementation libs.lottie
 
-    // AdMob - Primary ad network
-    implementation libs.play.services.ads
+    // AdMob - Next-Gen Google Mobile Ads SDK
+    implementation("com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.6.0")
     
     // AppLovin - Backup ad network  
     implementation libs.applovin.sdk
@@ -89,7 +89,7 @@ dependencies {
     implementation libs.user.messaging.platform
 
     // Encrypted SharedPreferences for secure token storage
-    implementation 'androidx.security:security-crypto:1.1.0-alpha06'
+    implementation libs.security.crypto
 
     // Room Database for offline caching
     implementation libs.room.runtime

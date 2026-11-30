@@ -2,121 +2,435 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Privacy Policy - Bee Talk Lite</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Privacy Policy - BeeTalk Lite</title>
     <style>
+        :root {
+            --primary: #F2BA3D;
+            --primary-dark: #DFA427;
+            --primary-light: #FFF8E7;
+            --text-title: #1E1E1E;
+            --text-body: #424242;
+            --text-muted: #7E7E7E;
+            --bg-page: #F6F7FB;
+            --card-bg: #FFFFFF;
+            --border-color: #EFEFEF;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Roboto", "Segoe UI", sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-body);
             line-height: 1.6;
-            color: #333;
-            max-width: 800px;
-            margin: 0 auto;
+            font-size: 14px;
+            padding: 16px 16px 40px 16px;
+        }
+
+        .header-card {
+            background: linear-gradient(135deg, #FFFFFF 0%, #FFFDF7 100%);
+            border: 1px solid #F3EBD7;
+            border-radius: var(--radius-lg);
             padding: 20px;
-            background-color: #f4f4f9;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 14px rgba(242, 186, 61, 0.08);
         }
-        .container {
-            background-color: #fff;
-            padding: 40px;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+
+        .badge {
+            display: inline-block;
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+            font-weight: 700;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid #FFE6A8;
+            margin-bottom: 10px;
         }
+
         h1 {
-            color: #2c3e50;
-            border-bottom: 2px solid #3498db;
-            padding-bottom: 10px;
+            color: var(--text-title);
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            margin-bottom: 4px;
         }
-        h2 {
-            color: #2980b9;
-            margin-top: 25px;
-        }
-        h3 {
-            color: #d35400;
-        }
-        p, li {
-            margin-bottom: 15px;
-        }
+
         .last-updated {
-            font-style: italic;
-            color: #7f8c8d;
+            color: var(--text-muted);
+            font-size: 12px;
+            margin-bottom: 12px;
         }
-        .highlight {
-            background-color: #fff3cd;
-            padding: 2px 5px;
-            border-radius: 4px;
+
+        .intro-text {
+            color: var(--text-body);
+            font-size: 13.5px;
+            line-height: 1.55;
         }
+
+        .summary-box {
+            background-color: #FFFFFF;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .summary-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-title);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .summary-title::before {
+            content: "";
+            display: inline-block;
+            width: 4px;
+            height: 14px;
+            background-color: var(--primary);
+            border-radius: 2px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .summary-item {
+            background-color: #FAFAFC;
+            border: 1px solid #F0F0F5;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+        }
+
+        .summary-item strong {
+            display: block;
+            color: var(--text-title);
+            font-size: 12px;
+            margin-bottom: 2px;
+        }
+
+        .summary-item span {
+            color: var(--text-muted);
+            font-size: 11px;
+            line-height: 1.35;
+            display: block;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        h2 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-title);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-title);
+            margin-top: 14px;
+            margin-bottom: 6px;
+        }
+
+        p {
+            margin-bottom: 10px;
+            color: var(--text-body);
+            line-height: 1.55;
+        }
+
+        ul {
+            list-style: none;
+            padding-left: 0;
+            margin-top: 8px;
+            margin-bottom: 12px;
+        }
+
+        li {
+            position: relative;
+            padding-left: 18px;
+            margin-bottom: 8px;
+            color: var(--text-body);
+            line-height: 1.45;
+        }
+
+        li::before {
+            content: "•";
+            position: absolute;
+            left: 4px;
+            top: 0;
+            color: var(--primary);
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        .tag-pill {
+            display: inline-block;
+            background-color: #F1F3F9;
+            color: #374151;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 6px;
+            margin: 2px 4px 2px 0;
+        }
+
+        .highlight-box {
+            background-color: var(--primary-light);
+            border-left: 4px solid var(--primary);
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            padding: 12px 14px;
+            margin: 12px 0;
+            font-size: 13px;
+        }
+
+        .highlight-box strong {
+            color: #8C6200;
+        }
+
+        .danger-box {
+            background-color: #FEF2F2;
+            border-left: 4px solid #EF4444;
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            padding: 12px 14px;
+            margin: 12px 0;
+            font-size: 13px;
+        }
+
+        .danger-box strong {
+            color: #B91C1C;
+        }
+
+        .code-path {
+            display: inline-block;
+            background-color: #FFF;
+            border: 1px solid #FED7AA;
+            color: #C2410C;
+            font-family: monospace;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 6px;
+            margin-top: 6px;
+        }
+
+        .contact-card {
+            background: #FAFAFC;
+            border: 1px dashed #D5D7E1;
+            border-radius: var(--radius-md);
+            padding: 14px;
+            margin-top: 10px;
+        }
+
+        .contact-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            font-size: 13px;
+            border-bottom: 1px solid #EDEDF2;
+        }
+
+        .contact-item:last-child {
+            border-bottom: none;
+        }
+
+        .contact-label {
+            color: var(--text-muted);
+        }
+
+        .contact-val {
+            color: var(--text-title);
+            font-weight: 600;
+        }
+
         footer {
-            margin-top: 30px;
+            margin-top: 24px;
             text-align: center;
-            font-size: 0.9em;
-            color: #bdc3c7;
+            font-size: 11px;
+            color: var(--text-muted);
         }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <h1>Privacy Policy</h1>
-    <p class="last-updated">Last Updated: April 14, 2026</p>
+    <!-- Header Hero -->
+    <div class="header-card">
+        <span class="badge">Official Legal Document</span>
+        <h1>Privacy Policy</h1>
+        <div class="last-updated">Last Updated: October 30, 2026 • Version 3.0.1</div>
+        <p class="intro-text">
+            Welcome to <strong>BeeTalk Lite</strong> ("we," "our," or "us"). We are committed to protecting your privacy and ensuring your personal information is handled in a safe, transparent, and responsible manner.
+        </p>
+    </div>
 
-    <p>Welcome to <strong>BeeTalk Lite</strong> ("we," "our," or "us"). We are committed to protecting your privacy and ensuring that your personal data is handled in a safe and responsible manner. This Privacy Policy explains how we collect, use, and safeguard your information when you use our mobile application.</p>
+    <!-- Quick Overview Card -->
+    <div class="summary-box">
+        <div class="summary-title">Summary Highlights</div>
+        <div class="summary-grid">
+            <div class="summary-item">
+                <strong>📍 Precise Location</strong>
+                <span>Only used to show nearby matches when granted.</span>
+            </div>
+            <div class="summary-item">
+                <strong>🔒 Safe &amp; Encrypted</strong>
+                <span>Direct user messaging stored with high security.</span>
+            </div>
+            <div class="summary-item">
+                <strong>🚫 Never Sold</strong>
+                <span>We never sell your identity or data to data brokers.</span>
+            </div>
+            <div class="summary-item">
+                <strong>🗑️ Easy Deletion</strong>
+                <span>Delete account anytime with immediate wipe.</span>
+            </div>
+        </div>
+    </div>
 
-    <h2>1. Information We Collect</h2>
-    <p>To provide a functional dating experience, we collect the following types of information:</p>
-    <ul>
-        <li><strong>Personal Identity:</strong> Name, email address, gender, and date of birth provided during registration.</li>
-        <li><strong>Profile Information:</strong> Dating preferences, bio, and interests.</li>
-        <li><strong>Media Content:</strong> Photos you voluntarily upload to your public profile.</li>
-        <li><strong>Location Data:</strong> With your explicit consent, we collect precise GPS location data to show you nearby matches.</li>
-        <li><strong>Communication Data:</strong> We process and store messages sent between you and other users to facilitate the chat service.</li>
-    </ul>
+    <!-- Section 1 -->
+    <div class="card">
+        <h2><span class="section-num">1</span> Information We Collect</h2>
+        <p>To deliver a personalized dating and social discovery experience, we collect:</p>
+        <ul>
+            <li><strong>Personal Identity:</strong> Full name, verified email, gender, and date of birth entered during registration.</li>
+            <li><strong>Profile Information:</strong> Dating preferences, custom bio, hobbies, and interest tags.</li>
+            <li><strong>Media Content:</strong> Profile photos voluntarily uploaded to showcase yourself.</li>
+            <li><strong>Location Data:</strong> Real-time device location (GPS/Wi-Fi) to calculate match proximity.</li>
+            <li><strong>Communication Data:</strong> Direct chat messages and comments to facilitate connection features.</li>
+        </ul>
+    </div>
 
-    <h2>2. Third-Party Services & Data Integration</h2>
-    <p>Our App integrates several third-party SDKs to improve functionality and support our operations:</p>
+    <!-- Section 2 -->
+    <div class="card">
+        <h2><span class="section-num">2</span> Third-Party Services &amp; SDKs</h2>
+        <p>We integrate certified industry SDKs to provide analytics, notifications, and sustainable ads:</p>
 
-    <h3>A. Advertising (AdMob & AppLovin)</h3>
-    <p>We use <strong>Google AdMob</strong> and <strong>AppLovin</strong> to serve advertisements. These services may collect and use your <strong>Android Advertising ID</strong> to provide personalized ads and measure ad performance. You can manage your ad preferences in your device settings.</p>
+        <h3>A. Advertising Networks</h3>
+        <p>We use <strong>Google AdMob</strong> and <strong>AppLovin MAX</strong> to serve compliant banner and interstitial ads. These networks may process your Google Advertising ID:</p>
+        <div>
+            <span class="tag-pill">Google AdMob</span>
+            <span class="tag-pill">AppLovin MAX</span>
+            <span class="tag-pill">User Messaging Platform (GDPR)</span>
+        </div>
 
-    <h3>B. Analytics & Stability (Google Firebase)</h3>
-    <p>We use <strong>Firebase</strong> for the following purposes:</p>
-    <ul>
-        <li><strong>Google Analytics:</strong> To analyze user behavior and app engagement.</li>
-        <li><strong>Crashlytics:</strong> To monitor app performance and identify technical issues or crashes.</li>
-        <li><strong>Cloud Messaging:</strong> To send you real-time notifications about matches and messages.</li>
-    </ul>
+        <h3>B. Analytics &amp; Infrastructure</h3>
+        <p>We use <strong>Google Firebase</strong> for system diagnostics, real-time push messages, and crash prevention:</p>
+        <div>
+            <span class="tag-pill">Firebase Cloud Messaging</span>
+            <span class="tag-pill">Firebase Analytics</span>
+        </div>
+    </div>
 
-    <h2>3. How We Use Your Information</h2>
-    <p>Your data is used to:</p>
-    <ul>
-        <li>Create and maintain your user account.</li>
-        <li>Provide accurate matchmaking based on location and preferences.</li>
-        <li>Enable real-time messaging between users.</li>
-        <li>Monitor and prevent fraudulent or abusive activity.</li>
-        <li>Personalize your experience through targeted content and advertisements.</li>
-    </ul>
+    <!-- Section 3 -->
+    <div class="card">
+        <h2><span class="section-num">3</span> How We Use Your Data</h2>
+        <p>Your collected information is used solely to:</p>
+        <ul>
+            <li>Create, authenticate, and secure your account profile.</li>
+            <li>Calculate nearby radar discovery and match compatibility.</li>
+            <li>Deliver instant push notifications for likes, matches, and chats.</li>
+            <li>Maintain platform integrity and ban fraudulent or malicious accounts.</li>
+            <li>Keep the service free through personalized ad experiences.</li>
+        </ul>
+    </div>
 
-    <h2>4. Data Retention & Deletion Policy</h2>
-    <p>We retain your data only as long as your account is active. You have full control over your data:</p>
-    <p><strong>Account Deletion:</strong> You can delete your account and all associated data directly within the app by navigating to: <br>
-        <span class="highlight">Settings > Account Settings > Danger Zone > Delete My Account</span>.</p>
-    <p>Upon deletion, your profile, photos, matches, and chat history will be permanently removed from our active servers.</p>
+    <!-- Section 4 -->
+    <div class="card">
+        <h2><span class="section-num">4</span> Data Retention &amp; Deletion</h2>
+        <p>You have complete control over your personal information at all times:</p>
 
-    <h2>5. Children's Privacy</h2>
-    <p>Bee Talk Lite is intended strictly for users aged <strong>18 and older</strong>. We do not knowingly collect information from individuals under 18. If we discover a minor has created an account, we will delete their information immediately.</p>
+        <div class="danger-box">
+            <strong>Self-Service Account Deletion:</strong>
+            <p style="margin-top:4px; margin-bottom:0;">You can permanently erase your entire profile, matches, uploaded photos, and chat logs directly inside the app:</p>
+            <div class="code-path">Settings &gt; Account Settings &gt; Danger Zone &gt; Delete My Account</div>
+        </div>
 
-    <h2>6. Security</h2>
-    <p>We implement industry-standard security measures to protect your data. However, please be aware that no transmission over the internet is 100% secure, and we cannot guarantee absolute security.</p>
+        <p>Once deleted, data is immediately removed from our active production database.</p>
+    </div>
 
-    <h2>7. Contact Us</h2>
-    <p>If you have any questions or concerns regarding this Privacy Policy, please contact us at:</p>
-    <p>
-        <strong>Email:</strong> rext.digital@outlook.com<br>
-        <strong>Developer:</strong> RexT Digital
-    </p>
-</div>
+    <!-- Section 5 -->
+    <div class="card">
+        <h2><span class="section-num">5</span> Age Requirement (18+)</h2>
+        <div class="highlight-box">
+            <strong>Strict Adults-Only Policy:</strong>
+            BeeTalk Lite is strictly intended for individuals <strong>18 years of age or older</strong>. We actively verify date of birth upon sign-up and immediately purge any minor accounts detected.
+        </div>
+    </div>
 
-<footer>
-    &copy; 2026 Bee Talk Lite. All rights reserved.
-</footer>
+    <!-- Section 6 -->
+    <div class="card">
+        <h2><span class="section-num">6</span> Security &amp; Encryption</h2>
+        <p>
+            We implement modern transport-layer security (HTTPS/TLS) and encrypted local storage for authorization tokens. While no system can guarantee 100% invulnerability, we continuously monitor vulnerabilities to safeguard your personal space.
+        </p>
+    </div>
+
+    <!-- Section 7 -->
+    <div class="card">
+        <h2><span class="section-num">7</span> Contact Us</h2>
+        <p>For privacy inquiries, data requests, or policy feedback, please reach out to our team:</p>
+        <div class="contact-card">
+            <div class="contact-item">
+                <span class="contact-label">Email Support</span>
+                <span class="contact-val">rext.digital@outlook.com</span>
+            </div>
+            <div class="contact-item">
+                <span class="contact-label">Developer</span>
+                <span class="contact-val">RexT Digital Studio</span>
+            </div>
+            <div class="contact-item">
+                <span class="contact-label">App</span>
+                <span class="contact-val">BeeTalk Lite (Android)</span>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 BeeTalk Lite • All Rights Reserved.
+    </footer>
 
 </body>
 </html>

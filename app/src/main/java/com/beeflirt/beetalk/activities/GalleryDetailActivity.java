@@ -1,10 +1,14 @@
 package com.beeflirt.beetalk.activities;
 
+import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -49,7 +53,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class GalleryDetailActivity extends AppCompatActivity implements CommentAdapter.OnCommentActionListener {
+public class GalleryDetailActivity extends BaseActivity implements CommentAdapter.OnCommentActionListener {
 
     private static final String TAG = "GalleryDetailActivity";
     private static final int PAGE_SIZE = 20;
@@ -61,6 +65,7 @@ public class GalleryDetailActivity extends AppCompatActivity implements CommentA
 
     // Views
     private ImageView ivPostPhoto;
+    private String postPhotoUrl;
     private CircleImageView ivUserAvatar;
     private TextView tvUserName, tvPostTime, tvCaption, tvCommentCount;
     private RecyclerView rvComments;
@@ -95,8 +100,22 @@ public class GalleryDetailActivity extends AppCompatActivity implements CommentA
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
+        applyTopInset = false;
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_gallery_detail);
+        View root = findViewById(R.id.gallery_detail_root);
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
+            androidx.core.graphics.Insets bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars());
+            view.setPadding(bars.left, 0, bars.right, bars.bottom);
+            View toolbar = findViewById(R.id.layout_toolbar);
+            toolbar.setPadding(toolbar.getPaddingLeft(), bars.top, toolbar.getPaddingRight(), 0);
+            return insets;
+        });
+        androidx.core.view.WindowInsetsControllerCompat controller =
+                new androidx.core.view.WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
+        controller.setAppearanceLightStatusBars(true);
+        controller.setAppearanceLightNavigationBars(true);
+        getWindow().setStatusBarColor(android.graphics.Color.WHITE);
 
         postId = getIntent().getIntExtra("post_id", 0);
         if (postId == 0) {
@@ -148,6 +167,7 @@ public class GalleryDetailActivity extends AppCompatActivity implements CommentA
         btnCancelReply.setOnClickListener(v -> cancelReply());
 
         btnLikePost.setOnClickListener(v -> togglePostLike());
+        ivPostPhoto.setOnClickListener(v -> showOriginalPhoto());
 
         scrollView.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener)
                 (v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
@@ -159,6 +179,26 @@ public class GalleryDetailActivity extends AppCompatActivity implements CommentA
                         }
                     }
                 });
+    }
+
+    private void showOriginalPhoto() {
+        if (postPhotoUrl == null || postPhotoUrl.isEmpty()) return;
+
+        android.app.Dialog dialog = new android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        ImageView imageView = new ImageView(this);
+        imageView.setBackgroundColor(Color.BLACK);
+        imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        imageView.setContentDescription("Original photo. Tap to close.");
+        imageView.setOnClickListener(v -> dialog.dismiss());
+        dialog.setContentView(imageView);
+
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawableResource(android.R.color.black);
+            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        }
+        dialog.show();
+        Glide.with(this).load(postPhotoUrl).fitCenter().into(imageView);
     }
 
     private void loadPostDetail() {
@@ -177,9 +217,9 @@ public class GalleryDetailActivity extends AppCompatActivity implements CommentA
                         // Photo
                         String photoUrl = (String) post.get("photo_url");
                         if (photoUrl != null && !photoUrl.isEmpty()) {
-                            String fullUrl = photoUrl.startsWith("http") ? photoUrl : Constants.IMAGE_BASE_URL + photoUrl;
+                            postPhotoUrl = photoUrl.startsWith("http") ? photoUrl : Constants.IMAGE_BASE_URL + photoUrl;
                             Glide.with(GalleryDetailActivity.this)
-                                    .load(fullUrl)
+                                    .load(postPhotoUrl)
                                     .placeholder(R.drawable.placeholder_profile)
                                     .into(ivPostPhoto);
                         }
@@ -219,16 +259,14 @@ public class GalleryDetailActivity extends AppCompatActivity implements CommentA
 
                         // Like data
                         Object likeCountObj = post.get("like_count");
-                        int likeCount = 0;
-                        if (likeCountObj instanceof Double) likeCount = ((Double) likeCountObj).intValue();
-                        else if (likeCountObj instanceof Integer) likeCount = (Integer) likeCountObj;
+                        int likeCount = likeCountObj instanceof Number
+                                ? ((Number) likeCountObj).intValue() : 0;
                         tvLikeCount.setText(String.valueOf(likeCount));
 
                         Object isLikedObj = post.get("is_liked");
-                        int isLikedVal = 0;
-                        if (isLikedObj instanceof Double) isLikedVal = ((Double) isLikedObj).intValue();
-                        else if (isLikedObj instanceof Integer) isLikedVal = (Integer) isLikedObj;
-                        isPostLiked = isLikedVal == 1;
+                        isPostLiked = isLikedObj instanceof Boolean
+                                ? (Boolean) isLikedObj
+                                : isLikedObj instanceof Number && ((Number) isLikedObj).intValue() == 1;
                         updateLikeIcon();
                     }
                 }
@@ -381,12 +419,13 @@ public class GalleryDetailActivity extends AppCompatActivity implements CommentA
                     Map<String, Object> data = response.body().getData();
 
                     Object isLikedObj = data.get("is_liked");
-                    if (isLikedObj instanceof Boolean) isPostLiked = (Boolean) isLikedObj;
+                    isPostLiked = isLikedObj instanceof Boolean
+                            ? (Boolean) isLikedObj
+                            : isLikedObj instanceof Number && ((Number) isLikedObj).intValue() == 1;
 
                     Object likeCountObj = data.get("like_count");
-                    int likeCount = 0;
-                    if (likeCountObj instanceof Double) likeCount = ((Double) likeCountObj).intValue();
-                    else if (likeCountObj instanceof Integer) likeCount = (Integer) likeCountObj;
+                    int likeCount = likeCountObj instanceof Number
+                            ? ((Number) likeCountObj).intValue() : 0;
                     tvLikeCount.setText(String.valueOf(likeCount));
 
                     updateLikeIcon();
@@ -596,6 +635,18 @@ public class GalleryDetailActivity extends AppCompatActivity implements CommentA
         } catch (Exception e) {
             return "";
         }
+    }
+
+    @Override
+    public void finish() {
+        android.content.Intent data = new android.content.Intent();
+        data.putExtra("post_id", postId);
+        data.putExtra("is_liked", isPostLiked ? 1 : 0);
+        int count = 0;
+        try { count = Integer.parseInt(tvLikeCount.getText().toString().trim()); } catch (Exception ignored) {}
+        data.putExtra("like_count", count);
+        setResult(RESULT_OK, data);
+        super.finish();
     }
 
     @Override

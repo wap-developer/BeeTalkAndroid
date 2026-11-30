@@ -4,14 +4,17 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@android:color/white">
+    android:background="#F9F5EC">
 
     <!-- Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp"
+        android:paddingStart="20dp"
+        android:paddingTop="22dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="18dp"
         android:background="@color/colorPrimary">
 
         <TextView
@@ -38,7 +41,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:orientation="horizontal"
-            android:gravity="center">
+            android:gravity="center_vertical">
 
             <View
                 android:id="@+id/indicator_1"
@@ -46,7 +49,7 @@
                 android:layout_height="4dp"
                 android:layout_weight="1"
                 android:layout_marginEnd="4dp"
-                android:background="@android:color/white" />
+                android:background="@drawable/bg_indicator_bar" />
 
             <View
                 android:id="@+id/indicator_2"
@@ -55,7 +58,7 @@
                 android:layout_weight="1"
                 android:layout_marginStart="4dp"
                 android:layout_marginEnd="4dp"
-                android:background="@android:color/white"
+                android:background="@drawable/bg_indicator_bar"
                 android:alpha="0.3" />
 
             <View
@@ -64,7 +67,7 @@
                 android:layout_height="4dp"
                 android:layout_weight="1"
                 android:layout_marginStart="4dp"
-                android:background="@android:color/white"
+                android:background="@drawable/bg_indicator_bar"
                 android:alpha="0.3" />
         </LinearLayout>
     </LinearLayout>
@@ -81,28 +84,43 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:padding="16dp"
+        android:paddingStart="16dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp"
         android:gravity="center">
 
         <Button
             android:id="@+id/btn_back"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="52dp"
             android:layout_weight="1"
             android:layout_marginEnd="8dp"
             android:text="@string/back"
+            android:textColor="@color/primary"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textAllCaps="false"
+            app:strokeColor="@color/primary"
+            app:strokeWidth="1.5dp"
+            app:cornerRadius="26dp"
             android:visibility="gone" />
 
         <Button
             android:id="@+id/btn_next"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="52dp"
             android:layout_weight="1"
             android:layout_marginStart="8dp"
             android:text="@string/next_btn"
             android:enabled="false"
-            />
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textAllCaps="false"
+            app:backgroundTint="@color/primary"
+            app:cornerRadius="26dp" />
     </LinearLayout>
 
     <!-- Progress Bar -->

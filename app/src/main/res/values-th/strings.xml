@@ -166,6 +166,7 @@
     <string name="error_password_required">โปรดใส่รหัสผ่านใหม่</string>
     <string name="error_password_min_length">รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร</string>
     <string name="error_passwords_dont_match">รหัสผ่านไม่ตรงกัน</string>
+    <string name="error_password_same_as_old">รหัสผ่านใหม่ต้องไม่เหมือนกับรหัสผ่านเดิม</string>
     <string name="success_password_reset">รีเซ็ตรหัสผ่านสำเร็จแล้ว! โปรดเข้าสู่ระบบ</string>
     <string name="error_password_reset_failed">ล้มเหลวในการรีเซ็ตรหัสผ่าน</string>
 

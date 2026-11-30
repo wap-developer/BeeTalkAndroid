@@ -14,12 +14,13 @@ import com.applovin.mediation.MaxError;
 import com.applovin.mediation.MaxReward;
 import com.applovin.mediation.MaxRewardedAdListener;
 import com.applovin.mediation.ads.MaxRewardedAd;
-import com.google.android.gms.ads.AdError;
-import com.google.android.gms.ads.AdRequest;
-import com.google.android.gms.ads.FullScreenContentCallback;
-import com.google.android.gms.ads.LoadAdError;
-import com.google.android.gms.ads.rewarded.RewardedAd;
-import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback;
+import com.google.android.libraries.ads.mobile.sdk.common.AdRequest;
+import com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError;
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError;
+import com.google.android.libraries.ads.mobile.sdk.rewarded.OnUserEarnedRewardListener;
+import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd;
+import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdEventCallback;
 
 public class Rewarded {
 
@@ -167,8 +168,8 @@ public class Rewarded {
     public static void LoadAdmobRewarded(Activity activity, String adUnitId, String idApplovinBackup) {
         Log.d(TAG, "Loading AdMob rewarded" + (hasBackup(idApplovinBackup) ? " (AppLovin backup tersedia)" : "") + "...");
 
-        AdRequest adRequest = new AdRequest.Builder().build();
-        RewardedAd.load(activity, adUnitId, adRequest, new RewardedAdLoadCallback() {
+        AdRequest adRequest = new AdRequest.Builder(adUnitId).build();
+        RewardedAd.load(adRequest, new AdLoadCallback<RewardedAd>() {
 
             @Override
             public void onAdLoaded(@NonNull RewardedAd ad) {
@@ -177,7 +178,7 @@ public class Rewarded {
                 isLoading = false;
                 isRewardedReady = true;
 
-                admobRewarded.setFullScreenContentCallback(new FullScreenContentCallback() {
+                ad.setAdEventCallback(new RewardedAdEventCallback() {
                     @Override
                     public void onAdShowedFullScreenContent() {
                         Log.d(TAG, "AdMob rewarded showed");
@@ -195,7 +196,7 @@ public class Rewarded {
                     }
 
                     @Override
-                    public void onAdFailedToShowFullScreenContent(@NonNull AdError error) {
+                    public void onAdFailedToShowFullScreenContent(@NonNull FullScreenContentError error) {
                         Log.e(TAG, "AdMob rewarded gagal show: " + error.getMessage());
                         admobRewarded = null;
                         isLoading = false;
@@ -244,7 +245,7 @@ public class Rewarded {
         if ("admob".equals(SettingAds.WATERFALL_PRIORITY)) {
             if (admobRewarded != null) {
                 Log.d(TAG, "Showing AdMob rewarded (priority: admob)");
-                admobRewarded.show(activity, rewardItem -> {
+                admobRewarded.show(activity, (OnUserEarnedRewardListener) rewardItem -> {
                     Log.d(TAG, "AdMob user rewarded: " + rewardItem.getAmount());
                     if (callback != null) callback.onUserEarnedReward(rewardItem.getAmount());
                 });
@@ -263,7 +264,7 @@ public class Rewarded {
                 return;
             } else if (admobRewarded != null) {
                 Log.d(TAG, "AppLovin not ready, showing fallback AdMob rewarded");
-                admobRewarded.show(activity, rewardItem -> {
+                admobRewarded.show(activity, (OnUserEarnedRewardListener) rewardItem -> {
                     Log.d(TAG, "AdMob user rewarded: " + rewardItem.getAmount());
                     if (callback != null) callback.onUserEarnedReward(rewardItem.getAmount());
                 });

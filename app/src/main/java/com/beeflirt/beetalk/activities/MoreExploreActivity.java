@@ -6,8 +6,12 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.beeflirt.beetalk.R;
 import com.beeflirt.beetalk.api.ApiClient;
@@ -31,22 +35,44 @@ import retrofit2.Response;
 public class MoreExploreActivity extends BaseActivity {
 
     private RecyclerView rvUsers;
+    private SwipeRefreshLayout swipeRefreshLayout;
+    private View layoutEmpty;
     private View progressBar;
     private List<ExploreUser> users = new ArrayList<>();
     private RecyclerView.Adapter<?> adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        applyTopInset = false;
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_more_explore);
 
+        View appBar = findViewById(R.id.app_bar);
+        if (appBar != null) {
+            final int origTop = appBar.getPaddingTop();
+            ViewCompat.setOnApplyWindowInsetsListener(appBar, (v, insets) -> {
+                Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                v.setPadding(v.getPaddingLeft(), origTop + bars.top, v.getPaddingRight(), v.getPaddingBottom());
+                return insets;
+            });
+        }
+
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
-        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
         toolbar.setNavigationOnClickListener(v -> finish());
 
         rvUsers = findViewById(R.id.rv_users);
+        swipeRefreshLayout = findViewById(R.id.swipe_refresh);
+        layoutEmpty = findViewById(R.id.layout_empty);
         progressBar = findViewById(R.id.progress_bar);
+
+        if (swipeRefreshLayout != null) {
+            swipeRefreshLayout.setColorSchemeResources(R.color.primary);
+            swipeRefreshLayout.setOnRefreshListener(this::loadUsers);
+        }
 
         setupAdapter();
         rvUsers.setLayoutManager(new GridLayoutManager(this, 2));
@@ -70,6 +96,11 @@ public class MoreExploreActivity extends BaseActivity {
                 TextView tvName = holder.itemView.findViewById(R.id.tv_name);
                 TextView tvInfo = holder.itemView.findViewById(R.id.tv_info);
                 ImageView ivPhoto = holder.itemView.findViewById(R.id.iv_photo);
+                View viewOnline = holder.itemView.findViewById(R.id.view_online);
+
+                if (viewOnline != null) {
+                    viewOnline.setVisibility(user.getIsOnline() == 1 ? View.VISIBLE : View.GONE);
+                }
 
                 String nameAge = user.getName();
                 if (user.getAge() > 0) nameAge += ", " + user.getAge();
@@ -98,12 +129,6 @@ public class MoreExploreActivity extends BaseActivity {
 
                 // Click -> show profile dialog
                 holder.itemView.setOnClickListener(v -> showProfileDialog(user));
-
-                // Animate
-                holder.itemView.setAlpha(0f);
-                holder.itemView.setTranslationY(30f);
-                holder.itemView.animate().alpha(1f).translationY(0f)
-                        .setDuration(300).setStartDelay(position * 40L).start();
             }
 
             @Override
@@ -112,7 +137,12 @@ public class MoreExploreActivity extends BaseActivity {
     }
 
     private void loadUsers() {
-        progressBar.setVisibility(View.VISIBLE);
+        if (swipeRefreshLayout == null || !swipeRefreshLayout.isRefreshing()) {
+            progressBar.setVisibility(View.VISIBLE);
+        }
+        if (layoutEmpty != null) {
+            layoutEmpty.setVisibility(View.GONE);
+        }
 
         ApiService apiService = ApiClient.getApiService(this);
         apiService.getNearbyUsers(100, 0).enqueue(new Callback<ApiResponse<Map<String, Object>>>() {
@@ -120,6 +150,9 @@ public class MoreExploreActivity extends BaseActivity {
             public void onResponse(Call<ApiResponse<Map<String, Object>>> call,
                     Response<ApiResponse<Map<String, Object>>> response) {
                 progressBar.setVisibility(View.GONE);
+                if (swipeRefreshLayout != null) {
+                    swipeRefreshLayout.setRefreshing(false);
+                }
 
                 if (response.isSuccessful() && response.body() != null && response.body().isStatus()) {
                     Map<String, Object> data = response.body().getData();
@@ -134,11 +167,21 @@ public class MoreExploreActivity extends BaseActivity {
                         adapter.notifyDataSetChanged();
                     }
                 }
+
+                if (layoutEmpty != null) {
+                    layoutEmpty.setVisibility(users.isEmpty() ? View.VISIBLE : View.GONE);
+                }
             }
 
             @Override
             public void onFailure(Call<ApiResponse<Map<String, Object>>> call, Throwable t) {
                 progressBar.setVisibility(View.GONE);
+                if (swipeRefreshLayout != null) {
+                    swipeRefreshLayout.setRefreshing(false);
+                }
+                if (layoutEmpty != null) {
+                    layoutEmpty.setVisibility(users.isEmpty() ? View.VISIBLE : View.GONE);
+                }
             }
         });
     }

@@ -37,9 +37,11 @@ public class MatchesFragment extends Fragment implements MatchesAdapter.OnMatchC
     private RecyclerView recyclerView;
     private MatchesAdapter adapter;
     private List<Match> matches;
-    private ProgressBar progressBar;
+    private View progressBar;
     private LinearLayout tvNoMatches;
     private SwipeRefreshLayout swipeRefreshLayout;
+    private boolean isLoadingMatches;
+    private boolean refreshRequested;
 
     private ApiService apiService;
     private MatchRepository matchRepository;
@@ -69,9 +71,6 @@ public class MatchesFragment extends Fragment implements MatchesAdapter.OnMatchC
         // Setup SwipeRefreshLayout
         swipeRefreshLayout.setOnRefreshListener(this::loadMatches);
 
-        // Load matches
-        loadMatches();
-
         // Initialize and load banner ad
         RelativeLayout bannerContainer = view.findViewById(R.id.banner_container);
         Ads.ShowBanner(getActivity(), bannerContainer, com.beeflirt.beetalk.adsconfig.SettingAds.PLACEMENT_BANNER_MATCHES);
@@ -89,6 +88,11 @@ public class MatchesFragment extends Fragment implements MatchesAdapter.OnMatchC
     }
 
     private void loadMatches() {
+        if (isLoadingMatches) {
+            refreshRequested |= swipeRefreshLayout.isRefreshing();
+            return;
+        }
+        isLoadingMatches = true;
         if (!swipeRefreshLayout.isRefreshing()) {
             progressBar.setVisibility(View.VISIBLE);
         }
@@ -98,7 +102,7 @@ public class MatchesFragment extends Fragment implements MatchesAdapter.OnMatchC
             @Override
             public void onSuccess(List<Match> newMatches) {
                 if (!isAdded()) return;
-
+                isLoadingMatches = false;
                 progressBar.setVisibility(View.GONE);
                 swipeRefreshLayout.setRefreshing(false);
 
@@ -112,16 +116,26 @@ public class MatchesFragment extends Fragment implements MatchesAdapter.OnMatchC
                 } else {
                     showNoMatches();
                 }
+
+                if (refreshRequested) {
+                    refreshRequested = false;
+                    loadMatches();
+                }
             }
 
             @Override
             public void onError(String message) {
                 if (!isAdded()) return;
-
+                isLoadingMatches = false;
                 progressBar.setVisibility(View.GONE);
                 swipeRefreshLayout.setRefreshing(false);
                 Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
                 showNoMatches();
+
+                if (refreshRequested) {
+                    refreshRequested = false;
+                    loadMatches();
+                }
             }
         });
     }

@@ -53,9 +53,12 @@ public class LocaleHelper {
         Locale locale = new Locale(language);
         Locale.setDefault(locale);
 
-        Configuration configuration = context.getResources().getConfiguration();
+        Configuration configuration = new Configuration(context.getResources().getConfiguration());
         configuration.setLocale(locale);
         configuration.setLayoutDirection(locale);
+        // Force Light Mode (UI_MODE_NIGHT_NO) so Android 15 system dark mode never leaks into Activity context
+        configuration.uiMode = (configuration.uiMode & ~Configuration.UI_MODE_NIGHT_MASK)
+                | Configuration.UI_MODE_NIGHT_NO;
 
         return context.createConfigurationContext(configuration);
     }
@@ -67,8 +70,10 @@ public class LocaleHelper {
 
         Resources resources = context.getResources();
 
-        Configuration configuration = resources.getConfiguration();
+        Configuration configuration = new Configuration(resources.getConfiguration());
         configuration.locale = locale;
+        configuration.uiMode = (configuration.uiMode & ~Configuration.UI_MODE_NIGHT_MASK)
+                | Configuration.UI_MODE_NIGHT_NO;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
             configuration.setLayoutDirection(locale);
         }

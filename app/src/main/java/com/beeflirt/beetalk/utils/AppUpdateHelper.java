@@ -96,12 +96,7 @@ public class AppUpdateHelper {
                 // IMMEDIATE memblokir — onComplete tidak dipanggil
             } else {
                 Log.d(TAG, "Launching FLEXIBLE update flow");
-                installListener = state -> {
-                    if (state.installStatus() == InstallStatus.DOWNLOADED) {
-                        showCompleteUpdateSnackbar(activity);
-                    }
-                };
-                appUpdateManager.registerListener(installListener);
+                registerInstallListener(activity);
 
                 appUpdateManager.startUpdateFlowForResult(
                         info,
@@ -115,6 +110,19 @@ public class AppUpdateHelper {
             Log.e(TAG, "Failed to launch update flow: " + e.getMessage());
             if (onComplete != null) onComplete.onComplete();
         }
+    }
+
+    private static void registerInstallListener(Activity activity) {
+        if (appUpdateManager == null) return;
+        if (installListener != null) {
+            appUpdateManager.unregisterListener(installListener);
+        }
+        installListener = state -> {
+            if (state.installStatus() == InstallStatus.DOWNLOADED) {
+                showCompleteUpdateSnackbar(activity);
+            }
+        };
+        appUpdateManager.registerListener(installListener);
     }
 
     private static void showCompleteUpdateSnackbar(Activity activity) {
@@ -136,9 +144,16 @@ public class AppUpdateHelper {
      * Resume check — dipanggil dari Activity.onResume().
      */
     public static void resumeUpdateCheck(Activity activity) {
-        if (appUpdateManager == null) return;
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+
+        if (appUpdateManager == null) {
+            appUpdateManager = AppUpdateManagerFactory.create(activity.getApplicationContext());
+        }
+
+        registerInstallListener(activity);
 
         appUpdateManager.getAppUpdateInfo().addOnSuccessListener(info -> {
+            if (activity.isFinishing() || activity.isDestroyed()) return;
             if (info.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS) {
                 try {
                     appUpdateManager.startUpdateFlowForResult(

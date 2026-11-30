@@ -4,10 +4,9 @@ import android.app.Activity;
 import android.provider.Settings;
 import android.util.Log;
 
-import androidx.annotation.Nullable;
-
 import com.beeflirt.beetalk.BuildConfig;
-import com.google.android.gms.ads.MobileAds;
+import com.google.android.libraries.ads.mobile.sdk.MobileAds;
+import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig;
 import com.google.android.ump.ConsentDebugSettings;
 import com.google.android.ump.ConsentForm;
 import com.google.android.ump.ConsentInformation;
@@ -27,6 +26,15 @@ public class GDPR {
     public static ConsentDebugSettings debugSettings;
     public static ConsentRequestParameters params;
     private static final AtomicBoolean isMobileAdsInitializeCalled = new AtomicBoolean(false);
+    private static volatile boolean adRequestsAllowed;
+
+    public interface ConsentCallback {
+        void onReady(boolean canRequestAds);
+    }
+
+    public static boolean canRequestAds() {
+        return adRequestsAllowed;
+    }
 
     /**
      * Jalankan GDPR consent untuk jaringan yang memerlukan AdMob UMP.
@@ -34,26 +42,30 @@ public class GDPR {
      * Mode APPLOVIN murni tidak memerlukan UMP karena AppLovin punya consent-nya sendiri via MAX SDK.
      */
     public static void loadGdpr(Activity activity, String selectAds, boolean childDirected) {
+        loadGdpr(activity, selectAds, childDirected, null);
+    }
+
+    public static void loadGdpr(Activity activity, String selectAds, boolean childDirected, ConsentCallback callback) {
         switch (selectAds) {
             case "ADMOB":
-            case "ADMOB_APPLOVIN":  // AdMob primary → perlu UMP consent
-            case "APPLOVIN_ADMOB":  // AdMob backup → tetap perlu UMP consent
-                Log.d(TAG, "Memulai GDPR consent untuk mode: " + selectAds);
-                requestAdMobConsent(activity, childDirected);
+            case "ADMOB_APPLOVIN":
+            case "APPLOVIN_ADMOB":
+                Log.d(TAG, "Requesting UMP consent for: " + selectAds);
+                requestAdMobConsent(activity, childDirected, callback);
                 break;
-
             case "APPLOVIN":
-                // AppLovin MAX mengelola consent-nya sendiri via SDK init
-                // Tidak perlu UMP/GDPR manual di sini
-                Log.d(TAG, "Mode APPLOVIN: consent dikelola oleh AppLovin SDK");
+                adRequestsAllowed = true;
+                Log.d(TAG, "AppLovin-only mode; UMP not required by current integration");
+                if (callback != null) callback.onReady(true);
                 break;
-
             default:
-                Log.w(TAG, "loadGdpr: mode tidak dikenal → " + selectAds);
+                adRequestsAllowed = false;
+                Log.w(TAG, "Unknown ad mode: " + selectAds);
+                if (callback != null) callback.onReady(false);
         }
     }
 
-    private static void requestAdMobConsent(Activity activity, boolean childDirected) {
+    private static void requestAdMobConsent(Activity activity, boolean childDirected, ConsentCallback callback) {
         if (BuildConfig.DEBUG) {
             String androidId = Settings.Secure.getString(
                     activity.getContentResolver(), Settings.Secure.ANDROID_ID);
@@ -89,13 +101,15 @@ public class GDPR {
                                     Log.w(TAG, "Consent form error: " + loadAndShowError.getMessage()
                                             + " (code: " + loadAndShowError.getErrorCode() + ")");
                                 }
-                                // Cek apakah bisa request iklan setelah consent
-                                if (consentInformation.canRequestAds()) {
-                                    Log.d(TAG, "Consent diterima → inisialisasi MobileAds");
+                                boolean allowed = consentInformation.canRequestAds();
+                                adRequestsAllowed = allowed;
+                                if (allowed) {
+                                    Log.d(TAG, "Consent state allows ads; initializing MobileAds");
                                     initializeMobileAdsSdk(activity);
                                 } else {
-                                    Log.d(TAG, "Tidak bisa request ads setelah consent form");
+                                    Log.d(TAG, "Consent state does not allow ads");
                                 }
+                                if (callback != null) callback.onReady(allowed);
                             }
                     );
                 },
@@ -103,17 +117,19 @@ public class GDPR {
                 requestConsentError -> {
                     Log.e(TAG, "Gagal mengambil consent info: " + requestConsentError.getMessage()
                             + " (code: " + requestConsentError.getErrorCode() + ")");
-                    // Tetap cek apakah bisa request ads (misalnya di luar EEA)
-                    if (consentInformation.canRequestAds()) {
-                        Log.d(TAG, "canRequestAds=true meski consent gagal → inisialisasi MobileAds");
+                    boolean allowed = consentInformation.canRequestAds();
+                    adRequestsAllowed = allowed;
+                    if (allowed) {
+                        Log.d(TAG, "Consent request failed but canRequestAds=true; initializing MobileAds");
                         initializeMobileAdsSdk(activity);
                     }
+                    if (callback != null) callback.onReady(allowed);
                 }
         );
 
-        // Langsung cek juga jika consent sudah pernah diberikan sebelumnya
         if (consentInformation.canRequestAds()) {
-            Log.d(TAG, "Consent sudah ada sebelumnya → inisialisasi MobileAds");
+            adRequestsAllowed = true;
+            Log.d(TAG, "Pre-existing consent available; initializing MobileAds");
             initializeMobileAdsSdk(activity);
         }
     }
@@ -124,9 +140,10 @@ public class GDPR {
             return;
         }
         Log.d(TAG, "Menginisialisasi MobileAds...");
-        MobileAds.initialize(activity, initializationStatus ->
-                Log.d(TAG, "MobileAds initialized: " + initializationStatus.getAdapterStatusMap())
-        );
+        new Thread(() -> MobileAds.initialize(activity,
+                new InitializationConfig.Builder(activity.getString(com.beeflirt.beetalk.R.string.admob_app_id)).build(),
+                initializationStatus -> Log.d(TAG, "MobileAds initialized: " + initializationStatus.getAdapterStatusMap())
+        )).start();
     }
 
     /**

@@ -148,7 +148,7 @@ public class SharedPrefManager {
                 .putInt(Constants.KEY_USER_ID, userId)
                 .putString(Constants.KEY_EMAIL, email)
                 .putBoolean(Constants.KEY_IS_LOGGED_IN, true)
-                .apply();
+                .commit();
     }
 
     // Get token
@@ -160,7 +160,7 @@ public class SharedPrefManager {
     public void saveToken(String token) {
         sharedPreferences.edit()
                 .putString(Constants.KEY_TOKEN, token)
-                .apply();
+                .commit();
     }
 
     // Get user ID
@@ -180,6 +180,6 @@ public class SharedPrefManager {
 
     // Clear session (logout)
     public void clearSession() {
-        sharedPreferences.edit().clear().apply();
+        sharedPreferences.edit().clear().commit();
     }
 }

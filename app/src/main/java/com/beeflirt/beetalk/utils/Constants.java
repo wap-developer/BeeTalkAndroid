@@ -2,12 +2,12 @@ package com.beeflirt.beetalk.utils;
 
 public class Constants {
     // API Configuration
-    // public static final String BASE_URL = "https://beetalk.xuaxin.org/api/"; // production
-    public static final String BASE_URL = "http://192.168.2.57:8080/api/"; // local device/dev
+     public static final String BASE_URL = "https://beetalk.xuaxin.net/api/"; // production
+//    public static final String BASE_URL = "http://192.168.2.29:8080/api/"; // local device/dev
 
     // Image/Upload Base URL (without /api/)
-    // public static final String IMAGE_BASE_URL = "https://beetalk.xuaxin.org/"; // production
-    public static final String IMAGE_BASE_URL = "http://192.168.2.57:8080/"; // local device/dev
+     public static final String IMAGE_BASE_URL = "https://beetalk.xuaxin.net/"; // production
+//    public static final String IMAGE_BASE_URL = "http://192.168.2.29:8080/"; // local device/dev
 
     // SharedPreferences Keys
     public static final String PREF_NAME = "BeeTalkLite_Prefs";
